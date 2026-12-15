@@ -9,13 +9,17 @@ The precise external assumptions are documented in [External arguments](EXTERNAL
 
 ## Mathematical setting
 
-Fix a finite connected simple graph $H$ of minimum degree at least three and maximum degree $D$. An $N$-lift assigns an independent uniform permutation of the $N$ sheets to each undirected edge. Reversing an edge uses the inverse permutation. For the adjacency matrix $A$ of the lift, write
+Let $H$ be a finite connected simple graph with minimum degree at least three and maximum degree $D$. A random $N$-lift of $H$ is constructed by assigning an independent uniform permutation of the $N$ sheets to each edge.
+
+Let $A$ be the adjacency matrix of the random lift and define its Green's function by
 
 $$
-G(z)=(A-zI)^{-1},\qquad z=E+\mathrm i\eta,\qquad L=\log_{D-1}N.
+G(z)=(A-zI)^{-1},\qquad z=E+\mathrm{i}\eta.
 $$
 
-The comparison matrix for $G_{xy}(z)$ uses the observed neighbourhood of $x,y$ and fills missing boundary directions with the corresponding physical Dyson weights. The estimates hold uniformly for $E\in[-D,D]$ a fixed positive distance from the singular energies and $\eta\ge L^{b_0}/N$. This domain can include regular edges and cusps.
+Our result is to approximate each Green's function entry $G_{xy}(z)$ using a suitable local subgraph containing $x$ and $y$, with effective boundary weights determined by the Dyson solution.
+
+The local law holds uniformly for $E\in[-D,D]$ at a fixed positive distance from the singular energies, down to spectral scales of order $(\log N)^{b_0}/N$. In particular, the estimates apply not only in the regular bulk but also near regular spectral edges and cusps.
 
 ## Main results
 
