@@ -33,12 +33,12 @@ Lean formalization: [`delocalization`](https://github.com/Ruizhe-Xu/RandomLift-L
 
 ## Manuscript versions
 
-- [`source/main.tex`](source/main.tex) preserves the original article. The [source directory](source/README.md) includes the bibliography and four figures. The [article index](CORRESPONDENCE.md#manuscript-labels-in-source-order) covers 38 labelled definitions and results.
+- [`source/main.tex`](source/main.tex) preserves the original article. The [source directory](source/README.md) includes the bibliography and four figures. 
 - [`source/main.formalized.tex`](source/main.formalized.tex) is the expanded proof blueprint. Its [119 labelled steps](CORRESPONDENCE.md) link to definitions, external inputs, Lean proofs and alternative arguments. The [machine-readable index](source/blueprint.json) records dependencies.
 
 ## AI-generated formalization
 
-ChatGPT (OpenAI) generated the Lean formalization from the authors' manuscript and subsequent guidance. The [paper entry points](PAPER_ENTRYPOINTS.md) identify the statements to inspect when comparing the formalization with the article.
+ChatGPT generated the Lean formalization from the authors' manuscript and subsequent guidance. The [paper entry points](PAPER_ENTRYPOINTS.md) identify the statements to inspect when comparing the formalization with the article.
 
 ## Status and qualifications
 
