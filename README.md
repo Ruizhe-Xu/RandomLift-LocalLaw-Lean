@@ -4,7 +4,8 @@ A Lean 4 and Mathlib formalization of **Local Law and Eigenvector Delocalization
 
 [Main theorem](RandomLift/Paper/Results.lean) · [Paper entry points](PAPER_ENTRYPOINTS.md) · [External arguments](EXTERNAL_ARGUMENTS.md) · [Blueprint PDF](source/RandomLift-Blueprint.pdf) · [Verification](FORMALIZATION_STATUS.md)
 
-**Verification scope.** The proof takes the physical Dyson solution with its regularity estimates and a bounded-domain stability theorem as explicit inputs. It constructs the random lift, proves the switching and probability bounds, and derives the local law and eigenvector estimates on one event. See [External arguments](EXTERNAL_ARGUMENTS.md) for the exact assumptions. The [non-symmetric Dyson equations project](https://github.com/Ruizhe-Xu/Non-symmetric-Dyson-Equations) is a related formalization. This project does not import it.
+**Verification scope.** The formalization establishes the local law and eigenvector estimates for random lifts, taking the regularity estimates for the physical Dyson solution and a bounded-domain stability theorem as external mathematical inputs. The construction of the random lift, the switching argument, and the probability estimates are formalized within this project. 
+The precise external assumptions are documented in [External arguments](EXTERNAL_ARGUMENTS.md). A related, independent formalization is available in the [non-symmetric Dyson equations project](https://github.com/Ruizhe-Xu/Non-symmetric-Dyson-Equations).
 
 ## Mathematical setting
 
