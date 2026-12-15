@@ -7,8 +7,7 @@ A Lean 4 and Mathlib formalization of **Local Law and Eigenvector Delocalization
 **Verification scope.** The formalization establishes the local law and eigenvector estimates for random lifts, taking the regularity estimates for the physical Dyson solution and a bounded-domain stability theorem as external mathematical inputs. The construction of the random lift, the switching argument, and the probability estimates are formalized within this project. 
 The precise external assumptions are documented in [External arguments](EXTERNAL_ARGUMENTS.md). A related, independent formalization is available in the [non-symmetric Dyson equations project](https://github.com/Ruizhe-Xu/Non-symmetric-Dyson-Equations).
 
-## Mathematical setting
-
+## Main results
 Let $H$ be a finite connected simple graph with minimum degree at least three and maximum degree $D$. A random $N$-lift of $H$ is constructed by assigning an independent uniform permutation of the $N$ sheets to each edge.
 
 Let $A$ be the adjacency matrix of the random lift and define its Green's function by
@@ -17,30 +16,20 @@ $$
 G(z)=(A-zI)^{-1},\qquad z=E+\mathrm{i}\eta.
 $$
 
-Our result is to approximate each Green's function entry $G_{xy}(z)$ using a suitable local subgraph containing $x$ and $y$, with effective boundary weights determined by the Dyson solution.
+We establish the following two main results.
 
-The local law holds uniformly for $E\in[-D,D]$ at a fixed positive distance from the singular energies, down to spectral scales of order $(\log N)^{b_0}/N$. In particular, the estimates apply not only in the regular bulk but also near regular spectral edges and cusps.
+Local law. We establish a quantitative entrywise approximation of the Green's function $G_{xy}(z)$ by the Green's function of a suitable local subgraph containing $x$ and $y$, with effective boundary weights determined by the Dyson solution. The estimates hold uniformly for $E\in[-D,D]$ at a fixed positive distance from the singular energies, down to spectral scales of order $(\log N)^{b_0}/N$. For $\eta\leq 1$, the entrywise error is of order $(N\eta)^{-\alpha}$ for some $\alpha>0$. In particular, the local law applies not only in the regular bulk but also near regular spectral edges and cusps.
 
-## Main results
+Lean formalization: [`Quantitative` and `power_law`](https://github.com/Ruizhe-Xu/RandomLift-LocalLaw-Lean/blob/main/RandomLift/Full/Consequences.lean).
 
-Start with [`RandomLift/Paper/Main.lean`](RandomLift/Paper/Main.lean). The event [`EstimatesOnLift`](RandomLift/Paper/Results.lean) states the bounds with their constants. The theorem [`local_law_and_delocalization`](RandomLift/Paper/Results.lean) gives the probability of the same event under both sampling laws.
-
-| Blueprint | Conclusion | Lean entry point in `RandomLift.Local` |
-|---|---|---|
-| `M.quantitative` | Entrywise Green's function approximation and a diagonal average for every fibre | [`Quantitative` and `replace`](RandomLift/Full/Consequences.lean) |
-| `M.power` | Entrywise error of order $(N\eta)^{-\alpha}$ with $\alpha>0$ for $\eta\le1$ | [`power_law`](RandomLift/Full/Consequences.lean) |
-| `M.delocalization` | Coordinate bound of order $L^{b_0/2}/\sqrt N$ for every normalized eigenvector away from singular energies | [`delocalization`](RandomLift/Full/Consequences.lean) |
-| `M.full` | Joint probability of good geometry and all estimates for an unrestricted lift | [`local_law_and_delocalization`](RandomLift/Paper/Results.lean) |
-
-Let $\bar\Omega$ denote the [good geometry event](RandomLift/Geometry.lean), and let $\mathcal E_N$ denote the event of all the estimates. For fixed $0<\gamma<1$, the proof chooses the exponents and a constant $A_0>0$ before the probability exponent $q$. For each $q\in\mathbb N$ and all sufficiently large $N$ it yields
+Eigenvector delocalization. As a consequence of the local law, we establish complete eigenvector delocalization. Every normalized eigenvector $u$ whose eigenvalue stays a fixed positive distance from the singular energies satisfies
 
 $$
-\mathbb P(\mathcal E_N\mid\bar\Omega)\ge 1-C_D N^{-q},
-\qquad
-\mathbb P(\bar\Omega\cap\mathcal E_N)\ge 1-A_0N^{\gamma-1}-C_D N^{-q}.
+|u|_\infty\lesssim
+\frac{(\log N)^{b_0/2}}{\sqrt N}.
 $$
 
-The term $A_0N^{\gamma-1}$ accounts for the probability of poor geometry under unrestricted sampling. The [fidelity review](FIDELITY_REVIEW.md) explains the quantifiers and the proof steps that differ from the manuscript.
+Lean formalization: [`delocalization`](https://github.com/Ruizhe-Xu/RandomLift-LocalLaw-Lean/blob/main/RandomLift/Full/Consequences.lean).
 
 ## Manuscript versions
 
