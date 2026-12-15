@@ -1,0 +1,3591 @@
+% Random lifts | mathematical blueprint for formalization
+% Standalone. Run pdflatex twice (a third pass stabilizes page references).
+% A node begins at \nodeid{...}. Its \uses{...} lists prerequisite IDs.
+% Input nodes are the only project-specific external hypotheses.
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=15pt,headsep=14pt,footskip=26pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathrsfs}
+\usepackage{microtype,xcolor,booktabs,longtable,array,enumitem,needspace}
+\usepackage{titlesec,fancyhdr}
+\definecolor{ink}{HTML}{182F48}
+\definecolor{sea}{HTML}{006A70}
+\definecolor{quiet}{HTML}{536577}
+\definecolor{rulecolor}{HTML}{BCD1D3}
+\definecolor{inputcolor}{HTML}{904222}
+\usepackage[unicode,colorlinks=true,linkcolor=sea,urlcolor=sea,bookmarksnumbered=true,
+  pdftitle={Random lifts | Local law and eigenvector delocalization},
+  pdfsubject={A formalization blueprint for the manuscript by Jiaoyang Huang and Ruizhe Xu}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\bfseries\color{sea}RANDOM LIFTS}
+\fancyhead[R]{\sffamily\footnotesize\color{quiet}\nouppercase{\leftmark}}
+\fancyfoot[L]{\sffamily\footnotesize\color{quiet}\hyperref[front]{Formalization blueprint}\quad
+ \textcolor{rulecolor}{/}\quad\hyperref[guide]{Reading guide}\quad
+ \textcolor{rulecolor}{/}\quad\hyperref[registry]{Declaration index}}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\color{sea}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\color{sea}\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{0pt}{10pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 3pt minus 2pt}{5pt}
+\setlist{topsep=4pt,itemsep=3pt,parsep=1pt,leftmargin=*}
+\setlength\parindent{0pt}
+\setlength\parskip{3.5pt plus 1pt minus 1pt}
+\setlength\emergencystretch{2em}
+\allowdisplaybreaks[1]\raggedbottom
+\widowpenalty=9000\clubpenalty=9000
+\renewcommand{\P}{{\mathbb P}}
+\newcommand{\GNH}{\mathsf G_N(\cH)}
+\newcommand{\bG}{{\mathbb G}}
+\newcommand{\bH}{{\mathbb H}}
+\newcommand{\C}{{\mathbb C}}
+\newcommand{\cG}{{\mathcal G}}
+\newcommand{\cH}{{\mathcal H}}
+\newcommand{\cK}{{\mathcal K}}
+\newcommand{\cB}{{\mathcal B}}
+\newcommand{\cS}{{\mathcal S}}
+\newcommand{\cT}{{\mathcal T}}
+\newcommand{\cM}{{\mathcal M}}
+\newcommand{\cX}{{\mathcal X}}
+\newcommand{\cY}{{\mathcal Y}}
+\newcommand{\wM}{{\widetilde M}}
+\newcommand{\TE}{\mathrm{TE}}
+\newcommand{\Ext}{\mathrm{Ext}}
+\newcommand{\fa}{{\mathfrak a}}
+\newcommand{\fb}{{\mathfrak b}}
+\newcommand{\fc}{{\mathfrak c}}
+\newcommand{\fR}{{\mathfrak R}}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\diam}{diam}
+\renewcommand{\Im}{\operatorname{Im}}
+\renewcommand{\Re}{\operatorname{Re}}
+\newtheoremstyle{blue}{7pt plus 2pt minus 2pt}{3pt}
+ {\normalfont}{}{\color{ink}\sffamily\bfseries}{}{\newline}
+ {\thmname{#1} \thmnumber{#2}\thmnote{\hspace{.6em}\normalfont\sffamily\bfseries #3}}
+\theoremstyle{blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}[theorem]{\textcolor{inputcolor}{External input}}
+\renewcommand{\proofname}{\textsf{\textcolor{sea}{Proof}}}
+\renewcommand{\qedsymbol}{\textcolor{sea}{\ensuremath{\square}}}
+\newcommand{\linkid}[1]{\hyperref[bp:#1]{\texttt{#1}}}
+\newcommand{\nodeid}[1]{\par\Needspace{6.5\baselineskip}\def\currentid{#1}}
+\ExplSyntaxOn
+\newcommand{\uses}[1]{\leavevmode
+ {\footnotesize\ttfamily\color{ink}\bfseries\currentid
+ \clist_if_empty:nF{#1}{\hspace{1.1em}\normalfont\sffamily\footnotesize
+ \color{quiet}Uses\clist_map_inline:nn{#1}{\hspace{.58em}\allowbreak\linkid{##1}}}}
+ \par\nobreak\ignorespaces}
+\ExplSyntaxOff
+\newcommand{\kicker}[1]{\par{\sffamily\small\bfseries\color{sea}#1}\par}
+\newcommand{\rulesection}{\par\noindent\textcolor{rulecolor}{\rule{\linewidth}{.65pt}}\par}
+\begin{document}
+
+\thispagestyle{empty}
+\phantomsection\label{front}\pdfbookmark[1]{Random lifts}{frontmatter}
+\kicker{RANDOM LIFTS\hfill FORMALIZATION BLUEPRINT}
+\rulesection
+\vspace{6mm}
+{\sffamily\bfseries\color{ink}\fontsize{25}{30}\selectfont
+Local law and eigenvector\\delocalization for random lifts\par}
+\vspace{3mm}
+{\large\color{quiet}Based on the manuscript by Jiaoyang Huang and Ruizhe Xu\par}
+\vspace{8mm}
+\kicker{THE TARGET}
+A uniform random $N$-lift of a fixed connected simple base graph of
+minimum degree at least three has a local resolvent model on the regular spectral set.
+Condition on the event that every prescribed large ball has at most one
+cycle and only a small fraction of centres see a cycle. For any fixed
+tail exponent $q$, one event of conditional probability
+$1-O_q(N^{-q})$ gives, simultaneously,
+\[
+ \max_{x,y}|G_{xy}(z)-G^{\rm loc}_{xy}(z)|\le C\varepsilon_*(z),
+ \qquad |Q^{\rm ver}(z)-m^{\rm ver}(z)|_\infty\le C\varepsilon_*(z).
+\]
+The spectral height can be as small as $(\log N)^{\fb}/N$. The same
+event bounds every unit eigenvector at a regular energy by
+$C(\log N)^{\fb/2}/\sqrt N$ in maximum norm. The full statements
+specify the regular set, all constants and the conditioning.
+\vspace{4mm}
+
+\kicker{ENTRY POINTS}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lr@{}}
+\toprule
+\textsf{Question}&\textsf{Declaration}&\textsf{Page}\\\midrule
+Which analytic results are assumed?&\linkid{T.regularity}, \linkid{T.stability}&\pageref{bp:T.regularity}\\
+How is the empirical comparison tested?&\linkid{P.events}&\pageref{bp:P.events}\\
+Why does changing a matching help?&\linkid{R.cancel}, \linkid{B.effective}&\pageref{bp:R.cancel}\\
+How is the physical branch selected?&\linkid{C.path}, \linkid{C.stable}&\pageref{bp:C.path}\\
+What holds uniformly in the spectral parameter?&\linkid{M.quantitative}&\pageref{bp:M.quantitative}\\
+Which eigenvectors are covered?&\linkid{M.delocalization}&\pageref{bp:M.delocalization}\\
+\bottomrule
+\end{tabular*}
+\vspace{5mm}
+\kicker{HOW THE ARGUMENT CLOSES}
+The empirical edge weights satisfy exact vertex identities. A first
+rematching reduces their Dyson residual. A second one improves the
+comparison on each pair of vertices. The residual selects the physical
+Dyson solution along a path from high imaginary part, after which
+one may replace the empirical boundary weights by the physical ones.
+\vfill
+\rulesection
+{\sffamily\small\color{quiet}
+\hyperref[guide]{Reading guide}\quad / \quad
+\hyperref[guideImpl]{Implementation notes}\quad / \quad
+\hyperref[crosswalk]{Source labels}\quad / \quad\hyperref[registry]{Declaration index}\hfill
+Proofs in prose\par}
+\clearpage
+\phantomsection\label{guide}\pdfbookmark[1]{Reading guide}{readguide}
+\markboth{Reading guide}{}
+\section*{Reading guide}
+This document reorganizes the proof by dependency. The leftmost code
+under a heading is a stable declaration name. Each link after
+\textsf{Uses} points to an earlier declaration. Dependencies include
+the main definitions needed to type the statement and the lemmas used
+in its proof. Routine facts from finite sums, calculus, Hilbert spaces
+and matrix algebra are part of the background mathematics.
+
+\kicker{FROM THE MANUSCRIPT TO THE PROOF}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}llr@{}}
+\toprule
+\textsf{Part}&\textsf{Source}&\textsf{Main construction}&\textsf{Page}\\\midrule
+\linkid{F.model}&Sections 1--2, Appendix A&Geometry and resolvents&\pageref{bp:F.model}\\
+\linkid{T.dyson}&Section 2, Appendix B&Dyson inputs and local kernels&\pageref{bp:T.dyson}\\
+\linkid{P.scales}&Section 3.1&Error budget and good events&\pageref{bp:P.scales}\\
+\linkid{S.erase}&Section 4&Finite conditional probability&\pageref{bp:S.erase}\\
+\linkid{R.vertex}&Section 5&Defects and residual improvement&\pageref{bp:R.vertex}\\
+\linkid{B.core}&Sections 6.1--6.3&Geometry and block inversion&\pageref{bp:B.core}\\
+\linkid{G.mean}&Sections 6.4--6.5&Detection and averaging&\pageref{bp:G.mean}\\
+\linkid{C.walk}&Sections 3.2--3.3&Vertical induction and uniformity&\pageref{bp:C.walk}\\
+\linkid{M.local}&Sections 1.2 and 3.2&Local law and eigenvector test&\pageref{bp:M.local}\\
+\bottomrule
+\end{tabular*}
+
+\kicker{THREE PLACES TO KEEP THE HYPOTHESES VISIBLE}
+\begin{enumerate}
+\item \textbf{Conditioning.} The switching proofs count completions
+under the full lift law. A shortest path chosen on a graph may cease
+to be shortest after switching. We first prescribe its code, then
+test optimality inside the bad event. See \linkid{S.collar} and \linkid{B.code}.
+\item \textbf{Dimensions.} The inverse on the boundary is compressed
+only after the first-order expansion. The factors in the operator
+norm estimates are exposed in \linkid{B.split}--\linkid{B.leading}.
+The coefficients in the concentration bound are frozen at the original lift.
+\item \textbf{Continuity.} At an edge or cusp a pointwise residual
+does not supply the path in the external stability hypothesis.
+The induction in \linkid{C.induct} retains the sharper residual at
+all earlier points and uses \linkid{C.path} between them.
+\end{enumerate}
+
+\kicker{TRUST BOUNDARY}
+The two project-specific analytic inputs are stated explicitly in
+\linkid{T.regularity} and \linkid{T.stability}. They are accepted as given.
+The geometry estimate and concentration bounds are derived here.
+The complete index distinguishes definitions, inputs and results
+with written proofs. This blueprint has not been checked in a proof assistant.
+
+\clearpage
+% ===== FOUNDATION =====
+\section{Labelled lifts, geometry and the resolvent}
+
+\subsection{Objects and quantifiers}
+
+\nodeid{F.model}
+\begin{definition}[Uniform lift space]\label{bp:F.model}\uses{}
+Let $\cH=(\bH,E_{\cH})$ be a fixed finite, nonempty, connected,
+simple undirected graph with minimum degree at least three. Put
+$D=d_{\max}$, $b=D-1$, $h=|\bH|$. Fix total orders on vertex
+types and on $[N]=\{1,\ldots,N\}$, where $N\ge1$ is an integer.
+Orient each undirected base edge once by the type order, forming $E^+$.
+The set of both orientations is $\vec E_{\cH}$. The sample space and law are
+\[
+ \GNH=\prod_{e\in E^+}\operatorname{Sym}([N]),\qquad
+ \P(\{\omega\})=(N!)^{-|E^+|}.
+\]
+On $\bG=\bH\times[N]$ put $\pi(i,a)=i$ and $\bG_i=\pi^{-1}(i)$.
+For $e=(i,j)$ and $x=(i,a)$ the neighbour $x_e$ is
+$(j,\omega_e(a))$, using $\omega_{(j,i)}=\omega_{(i,j)}^{-1}$
+when $(i,j)\in E^+$. The resulting graph is $\cG=\cG(\omega)$.
+Write $A=A(\cG)$ for its unnormalized $0,1$ adjacency matrix.
+\end{definition}
+
+\nodeid{F.reveal}
+\begin{lemma}[Fibre bijections and partial specifications]\label{bp:F.reveal}\uses{F.model}
+The map $x\mapsto x_e$ is a bijection between the two fibres with inverse
+$y\mapsto y_{\bar e}$, where $\bar e$ reverses $e$. Base walks lift
+uniquely from a specified initial vertex. If $s_e$ consistent distinct
+pairs of each matching $e\in E^+$ are prescribed, their joint probability
+is $\prod_e ((N-s_e)!/N!)$. Given these pairs, the next unmatched end
+has a uniform partner among the $N-s_e$ available ends of its matching.
+\end{lemma}
+\begin{proof}
+The neighbour rule gives the bijections and induction on length
+gives the walk lift. A partial bijection has $(N-s_e)!$ extensions.
+Count completions before and after prescribing one additional pair.
+The same count applies at each leaf of a deterministic adaptive
+exploration, since the next query is a function of previous answers.
+\end{proof}
+
+\nodeid{F.spectral}
+\begin{definition}[Energies, norms and probability bounds]\label{bp:F.spectral}\uses{F.model}
+Fix a separation $\delta>0$. Given a singular set $\mathfrak A_{\cH}$
+(to be specified by the Dyson input), set
+\[
+ \mathfrak I=\{E\in[-D,D]:\ \forall \tau\in\mathfrak A_{\cH},\
+                         |E-\tau|\ge\delta\},\quad
+ \C_+(\mathfrak I)=\{E+\mathrm i\eta:E\in\mathfrak I,\ \eta>0\}.
+\]
+The bounded region has $|z|\le 2D$. Write $z=E+\mathrm i\eta$.
+For vectors use $|v|_\infty=\max_i|v_i|$. For a matrix $K$ use
+$\|K\|_{\max}=\max_{ij}|K_{ij}|$, $\|K\|_2$ for the operator norm
+on complex Euclidean space, and
+$\|K\|_{\rm HS}^2=\sum_{ij}|K_{ij}|^2$.
+Suprema of empty families of nonnegative errors mean zero.
+In an estimate $f\lesssim g$ the assertion is that there exist
+$C,N_0$ such that for every $N\ge N_0$ and all admissible remaining
+data, $|f|\le Cg$. Constants can depend on the base, separation, fixed
+parameters and indicated tail power. Use $\asymp$ for two inequalities,
+$f\ll g$ or $f=o(g)$ for a uniform ratio tending to zero.
+The symbol $\log$ in the scales denotes $\log_b$ and $\ln$ denotes the
+natural logarithm.
+\end{definition}
+
+\nodeid{F.tail}
+\begin{lemma}[Finite unions with a prescribed exponent]\label{bp:F.tail}\uses{F.spectral}
+Say an indexed bad event is negligible if for every integer $q\ge1$
+its probability is $\le C_q N^{-q}$, with constants uniform in
+the index. Unions over at most $C N^p$ indices with fixed $p\ge0$
+are then negligible. Conditioning on an event of probability at least
+$1/2$ preserves negligibility.
+\end{lemma}
+\begin{proof}
+Use the sum bound at power $q+\lceil p\rceil$ and divide a joint
+probability by the probability of the conditioning event.
+We apply this to events where the hypotheses hold and the estimate
+fails. We never divide by the probability of a bootstrap event.
+\end{proof}
+
+\subsection{A typical geometry event}
+
+\nodeid{F.geometry}
+\begin{definition}[Induced balls and the conditioning event]\label{bp:F.geometry}\uses{F.model,F.spectral}
+Distance is the shortest walk length, with value $+\infty$ between
+different components. A ball $\cB_s(U,\cG)$ is the induced graph on all
+vertices within distance $s$ of the set $U$. We also use this notation
+for its vertex set. All cycles below are simple undirected cycles,
+identified up to rotations and reversal. Fix $0<\fc<1$, set
+$L=\log_b N$, $\fR=\lfloor\fc L/4\rfloor$, and let $\bar\Omega$
+require that every radius-$\fR$ ball about one vertex has at most one
+cycle and that at most $N^\fc$ centres have a cycle in that ball.
+A lift may be disconnected. Let $\P_{\rm good}$
+denote the uniform law restricted to $\bar\Omega$ and renormalized
+whenever this event is nonempty.
+\end{definition}
+
+\nodeid{F.excess}
+\begin{lemma}[Radius and excess]\label{bp:F.excess}\uses{F.geometry}
+A single-centre ball of integer radius $s\ge0$ has at most $C_D b^s$
+vertices. Relative to a breadth-first spanning tree, the number of
+extra edges in a connected ball is $|E|-|V|+1$.
+There is at most one cycle exactly when this number is at most one.
+A cyclic ball contains a cycle of length at most $2s+1$.
+\end{lemma}
+\begin{proof}
+Bound the layer of depth $j\ge1$ by $D b^{j-1}$ and sum.
+Each extra edge closes a tree path of length at most $2s$. Different
+extra edges give different fundamental cycles. With one extra edge,
+any cycle must use it and the unique tree path joining its ends.
+\end{proof}
+
+\nodeid{F.collision}
+\begin{lemma}[Two collisions in one exploration]\label{bp:F.collision}\uses{F.reveal,F.excess}
+The probability that some radius-$\fR$ ball has more than one cycle
+is at most $C N^{\fc-1}$.
+\end{lemma}
+\begin{proof}
+From a fixed centre expose all incident edges at depths through
+$\fR$, including those at the last layer, skipping previously exposed
+edges. The number of fresh queries and the total number of discovered
+vertices are at most $m=\lceil C_D b^{\fR}\rceil$. Pad with empty queries
+to this bound. Given the past, the chance of hitting
+a discovered vertex is at most $m/(N-m)$. Each non-tree edge
+in the induced ball requires such a hit. For two specified query
+times the joint probability is at most $(m/(N-m))^2$ by iterated
+conditioning. Sum over time pairs, then over $hN$ centres, obtaining
+$O(b^{4\fR}/N)$.
+\end{proof}
+
+\nodeid{F.cycles}
+\begin{lemma}[Disjoint short cycles]\label{bp:F.cycles}\uses{F.reveal,F.excess}
+For a fixed positive integer $p$, the expected number of ordered
+$p$-tuples of vertex-disjoint cycles of lengths at most $2\fR+1$
+is bounded by $C_p b^{2p\fR}$.
+\end{lemma}
+\begin{proof}
+Root and orient each cycle, which only overcounts. Its projection
+is a non-backtracking closed walk, since two distinct neighbours
+cannot have the same type. There are at most
+$h\sum_{j=1}^{2\fR+1}Db^{j-1}\le C b^{2\fR}$ possibilities per walk.
+For total length $s$ there are at most $N^s$ sheet assignments.
+Retain only assignments with disjoint simple cycles. All $s$ edge
+constraints are distinct, even when some base types recur with
+reversed orientation. Inconsistent assignments have probability zero.
+The others have probability at most $(N-s)^{-s}$ by the matching
+count. Since $s\le p(2\fR+1)=O_p(\log N)$, the factor
+$(1-s/N)^{-s}\le\exp(2s^2/N)$ is bounded for sufficiently large $N$.
+\end{proof}
+
+\nodeid{F.typical}
+\begin{proposition}[Probability of the geometry event]\label{bp:F.typical}\uses{F.collision,F.cycles,F.excess,F.geometry}
+For sufficiently large $N$, $\P(\bar\Omega^c)\lesssim N^{\fc-1}$ and
+$\P(\bar\Omega)\ge1/2$.
+\end{proposition}
+\begin{proof}
+On the event of at most one cycle per ball all distinct cycles of
+length at most $2\fR+1$ are vertex-disjoint. A shared vertex would
+see both. Every cyclic centre sees a short cycle and any given one
+accounts for at most $C(2\fR+1)b^\fR$ centres. Thus more than $N^\fc$
+cyclic centres force at least $m=N^\fc/(C(2\fR+1)b^\fR)$ short cycles.
+For $m\ge2p$ there are then at least $(m/2)^p$ ordered disjoint
+tuples. Markov's inequality bounds this probability by
+$C_p(2\fR+1)^p N^{-p\fc/4}$. Take $p>4(1-\fc)/\fc$ and add the
+two-collision probability. This supplies the geometry estimate used
+for conditioning, also cited in the source as \texttt{Bord15},
+Lemma 27, and \texttt{Bauer2019Local}, Proposition 4.1.
+\end{proof}
+
+\subsection{Resolvents and empirical coordinates}
+
+\nodeid{F.matrix}
+\begin{lemma}[Resolvent calculus and norm conventions]\label{bp:F.matrix}\uses{F.spectral}
+Let $A$ be any finite real symmetric matrix and $z\in\C_+$.
+Then $G(z)=(A-zI)^{-1}$ is complex symmetric,
+$\|G(z)\|_2\le1/\eta$, and
+\[
+ G(z)-G(w)=(z-w)G(z)G(w),\qquad
+ \frac{G-G^*}{2\mathrm i}=\eta GG^*,\qquad
+ \sum_y |G_{xy}|^2=\Im G_{xx}/\eta .
+\]
+Every nonempty principal restriction $G_{UU}$ is invertible.
+If $V=U^c$ then
+\[
+ (G_{UU})^{-1}=A_{UU}-zI_U-A_{UV}(A_{VV}-zI_V)^{-1}A_{VU}.
+\]
+The empty block is the unique operator on the zero space. Deleting
+vertices before inversion is denoted by a parenthesised superscript.
+For any matrix, $\|K\|_{\max}\le\|K\|_2\le\|K\|_{\rm HS}$
+and $\|K\|_{\rm HS}\le\sqrt{mn}\|K\|_{\max}$ in size $m\times n$.
+If $X$ is invertible and $\|X^{-1}E\|_2\le 1/2$, then
+$\|(X+E)^{-1}\|_2\le 2\|X^{-1}\|_2$.
+\end{lemma}
+\begin{proof}
+The imaginary part of $\langle u,(A-zI)u\rangle$ bounds
+$\|(A-zI)u\|_2$ below by $\eta\|u\|_2$ for the vector norm.
+Transpose the inverse to get symmetry. Multiply the difference of
+inverses by their original matrices on opposite sides, then use
+$G(\bar z)=G(z)^*$. The resulting positive definite imaginary
+part stays positive on every coordinate subspace, proving
+invertibility there and strict positivity of each diagonal imaginary
+part. Eliminate the $V$ coordinates of the equation with right side
+supported on $U$ to get the displayed Schur complement. The norm
+comparisons follow by testing basis vectors and using Cauchy--Schwarz
+row by row. For the last estimate factor out $X$ on the left and use
+$\|(I+X^{-1}E)u\|_2\ge\|u\|_2/2$.
+\end{proof}
+
+\nodeid{F.coordinates}
+\begin{definition}[Empirical vertex, pair and directed coordinates]\label{bp:F.coordinates}\uses{F.model,F.matrix}
+Use the full lift's Green's function. For $e=(i,j)$ put
+\[
+ Q_i=\frac1N\sum_{x\in\bG_i}G_{xx},\qquad
+ p_e=\frac1N\sum_{x\in\bG_i}G_{x x_e},\qquad
+ Q_e=-p_e/Q_i .
+\]
+Write $Q^{\rm ver}=(Q_i)_i$, $p=(p_e)_e$, $Q=(Q_e)_e$.
+The vertex and directed arrays have different index types.
+\end{definition}
+
+\nodeid{F.empirical}
+\begin{lemma}[Reversal and exact reconstruction]\label{bp:F.empirical}\uses{F.coordinates,F.reveal,F.matrix}
+For every lift and $z\in\C_+$, $\Im Q_i>0$, $p_e=p_{\bar e}$, and
+\[
+ 1+zQ_i=\sum_{t(e)=i}p_e,\qquad
+ -1/Q_i=z+\sum_{t(e)=i}Q_e .
+\]
+Here $t(e)$ is the initial vertex. All three arrays are continuous
+in $z$. A directed $Q_e$ may only be inverted after a nonzero
+bound has been established.
+\end{lemma}
+\begin{proof}
+Average positive diagonal imaginary parts, and change variables
+$x\mapsto x_e$ using symmetry to get reversal. Average
+the $xx$ equation of $(A-zI)G=I$ over the fibre. Substitute
+$p_e=-Q_i Q_e$ and divide by the nonzero $Q_i$. Continuity follows
+from the resolvent identity, finite sums and the nonzero vertex values.
+\end{proof}
+
+\subsection{Indexing a finite restriction}
+\nodeid{F.delete}
+\begin{lemma}[Deletion and compression]\label{bp:F.delete}\uses{F.matrix}
+For use in the later block identities, write $J_U:\mathbb C^U\to
+\mathbb C^{\bG}$ for inclusion by zero extension. Then $K_{UV}=
+J_U^*KJ_V$ and $J_U^*J_U=I_U$. When changing from one ordered
+enumeration of $U$ to another, conjugate the square restriction by
+the permutation matrix of the change of order. This is an isometry
+and commutes with taking the inverse.
+
+For $G=(A-zI)^{-1}$ and disjoint sets $T,U$, distinguish the matrices
+\[
+ G_{UU}=J_U^*GJ_U,\qquad
+ G^{(T)}_{UU}=J_{U\hookrightarrow T^c}^*
+ (A_{T^c T^c}-zI)^{-1}J_{U\hookrightarrow T^c}.
+\]
+A useful special case of the Schur identity is
+\[
+ G^{(T)}_{UU}=G_{UU}-G_{UT}(G_{TT})^{-1}G_{TU},
+ \qquad
+ (G^{(T)}_{UU})^{-1}
+ =\big((G_{T\cup U,T\cup U})^{-1}\big)_{UU}.
+\]
+\end{lemma}
+\begin{proof}
+The inclusion identities follow by applying the maps to basis
+vectors. For the first block equality, eliminate the $T$ block of $G$ and then
+restrict to $U$. Its full Schur complement is
+$((G^{-1})_{T^c T^c})^{-1}$. For the second, take the Schur
+complement of $G_{TT}$ directly in $G_{T\cup U,T\cup U}$.
+All inverses exist by the positive imaginary part argument.
+\end{proof}
+This is the order of operations in \linkid{B.original} and \linkid{B.split}.
+
+\clearpage
+% ===== TREE =====
+\section{Dyson data and deterministic local models}
+
+This section separates the two inputs about the Dyson equation from the
+finite estimates for weighted subgraphs. In particular, the perturbation
+argument below works for complex boundary data with either sign of the
+imaginary part. All subgraphs here have a type map to $\cH$ that is injective on each neighbour set. In the kernel estimates $D_F$ denotes the diameter of the finite graph and $d_{\max}$ the fixed degree bound.
+
+\subsection{The analytic interface}
+
+\nodeid{T.dyson}
+\begin{definition}[Directed and vertex coordinates]\label{bp:T.dyson}\uses{F.model,F.spectral}
+For a directed type $e=(i,j)$ set $t(e)=i$, $h(e)=j$, $\bar e=(j,i)$.
+Write $e\rightsquigarrow f$ if $h(e)=t(f)$ and $f\ne\bar e$.
+Put $B_{ef}=\mathbf 1_{e\rightsquigarrow f}$. For a vector $q$ on
+directed types define
+\[
+ R_e(q,z)=-1/q_e-z-(Bq)_e,\qquad
+ V_i(q,z)=-\Big(z+\sum_{t(f)=i}q_f\Big)^{-1}.
+\]
+Use each fraction only where its denominator is nonzero. The physical
+solution $m=m(z)$ has $R(m,z)=0$ and $\Im m_e>0$ for every $e$.
+Write $m^{\rm ver}_i=m_i=V_i(m,z)$ and
+$M_0(z)=\max_i\Im m_i(z)$. For typed vertices the subscripts in
+$m_x,m_{xy}$ mean $\pi(x),(\pi(x),\pi(y))$, respectively.
+\end{definition}
+
+\nodeid{T.regularity}
+\begin{assumption}[Dyson solution and regular set]\label{bp:T.regularity}\uses{T.dyson}
+Use the existence and regularity inputs of the manuscript
+(\texttt{huang2026\allowbreak nonsymmetric\allowbreak vector\allowbreak dyson\allowbreak equations}, Theorems 2.1,
+2.3, 2.5--2.7 and the regularity bound used there for Theorem 2.8).
+For each $z\in\mathbb C_+$ the physical solution exists uniquely,
+is analytic, and $m_e(z)=\int(s-z)^{-1}\,\nu_e(\mathrm ds)$ with
+$\nu_e$ a probability measure on
+$[-2\sqrt{d_{\max}-1},2\sqrt{d_{\max}-1}]$.
+The singular set
+\[
+ \mathfrak A_{\cH}=\{\tau\in\mathbb R:
+ \exists e,\ \lim_{\eta\downarrow0}|m_e(\tau+\mathrm i\eta)|=+\infty\}
+\]
+is finite. The measures have densities $\rho_e$ away from it and only
+atomic singular parts supported there. On the prescribed regular set,
+with $s_z=(1+|z|)^{-1}$,
+\[
+ |m_e|\asymp |m_i|\asymp s_z,\qquad
+ \Im m_e\asymp\Im m_i\asymp M_0(z).
+\]
+The edge values extend H\"older continuously to regular real energies,
+with $\pi\rho_e=\Im m_e$ there. Locally away from singularities the
+positive set of $\sum_e\rho_e$ consists of finitely many intervals.
+Bulk means positive density, off-support means outside its closure.
+At a zero of the density, one incident positive interval gives a regular
+edge and two give a regular cusp. Denote these finite sets on the
+regular domain by $\mathfrak S_{\rm edge}$ and
+$\mathfrak S_{\rm cusp}$. Classify in a real neighbourhood before
+restricting to $\mathfrak I$, so that a cutoff creates no spurious edge.
+\end{assumption}
+
+\nodeid{T.identity}
+\begin{lemma}[Reciprocity and exact linearization]\label{bp:T.identity}\uses{T.regularity}
+For $e=(i,j)$,
+\[
+ 1-m_em_{\bar e}=m_e/m_j=m_{\bar e}/m_i,\qquad
+ m_i m_e=m_jm_{\bar e}.
+\]
+For nonzero coordinates $q$ and $u=q-m$,
+\[
+ R(q,z)=u/(qm)-Bu,\qquad
+ (I-\diag(m^2)B)u=m^2 R(q,z)+u^2/q.
+\]
+Products and quotients of vectors here are coordinatewise.
+\end{lemma}
+\begin{proof}
+Subtract the equations for $-1/m_j$ and $-1/m_e$ to get
+$1/m_j=1/m_e-m_{\bar e}$. Repeat for $\bar e$.
+Subtract $R(m,z)$ from $R(q,z)$ and use $mu/q=u-u^2/q$.
+\end{proof}
+
+\nodeid{T.nonzero}
+\begin{lemma}[Safe denominators on the bounded domain]\label{bp:T.nonzero}\uses{T.identity,T.regularity}
+For $|z|\le 2d_{\max}$ and $u=|q-m|_\infty\le c$ with $c>0$
+sufficiently small,
+\[
+ |q_e|\asymp |1-q_eq_{\bar e}|\asymp |V_i(q,z)|\asymp 1,
+ \qquad |R(q,z)|_\infty+|V(q,z)-m^{\rm ver}|_\infty\lesssim u .
+\]
+\end{lemma}
+\begin{proof}
+The three denominators at $m$ are bounded above and below by the
+preceding two results. Their variations are bounded by $Cu$, since
+the number of coordinates is fixed. Use the difference of reciprocals
+for $V$ and the first residual identity for $R$.
+\end{proof}
+
+\nodeid{T.stability}
+\begin{assumption}[Stability with a selected branch]\label{bp:T.stability}\uses{T.regularity}
+Use the manuscript's Dyson stability input (Theorem 2.9 under the
+same bibliographic key). There are fixed $c_0,C>0$, stable regions
+and neighbourhoods of the exceptional regular points covering the
+bounded spectral domain. Assume
+$|q-m|_\infty,|R(q,z)|_\infty\le c_0$ and require all coordinates used as denominators to be nonzero.
+\begin{itemize}
+\item In stable bulk or off-support regions,
+$|q-m|_\infty\le C|R(q,z)|_\infty$ except near a bipartite bulk zero.
+There, with bipartition signs $\sigma_i$, put
+$D_0=|\sum_i\sigma_i(V_i(q,z)-m_i)|$. If $D_0\le c_0$,
+then $|q-m|_\infty\le C(|R(q,z)|_\infty+D_0)$.
+\item For $z=E+\mathrm i\eta$ near a regular edge or cusp $\tau$,
+let $t_0$ be a fixed stable upper height from this input.
+For $0<\eta\le t_0$ require a continuous $q_t$ on $[\eta,t_0]$
+with $q_\eta=q$ and, for every $t$ in that interval,
+\[
+ |q_t-m(E+\mathrm it)|_\infty\le c_0,\qquad
+ |R(q_t,E+\mathrm it)|_\infty\le b\le c_0 .
+\]
+Then $|q-m|_\infty\le C b/(b+|z-\tau|)^\alpha$, with
+$\alpha=1/2$ at an edge and $2/3$ at a cusp.
+\end{itemize}
+The second clause requires a path witness whenever it is applied.
+\end{assumption}
+
+\nodeid{T.zero}
+\begin{lemma}[The regular origin is a bulk point]\label{bp:T.zero}\uses{T.regularity}
+If $0\in\mathfrak I$, the origin is in the bulk.
+\end{lemma}
+\begin{proof}
+At $z=\mathrm i\eta$, $-\overline{m(z)}$ is also physical and
+solves the same equation. Uniqueness makes $m_e$ purely imaginary.
+Its uniform lower bound persists at zero, giving positive density.
+\end{proof}
+
+\subsection{From a branch to a finite matrix}
+
+\nodeid{T.extension}
+\begin{definition}[Missing directions and extensions]\label{bp:T.extension}\uses{T.dyson}
+At $x$ in a finite typed graph $F$, let $\mathscr M_F(x)$ be the
+outgoing types at $\pi(x)$ absent at $x$. Put
+$b_F(x)=|\mathscr M_F(x)|$, $\partial_{\rm in}F=\{x:b_F(x)>0\}$,
+and define
+\[
+ H_F(q,z)=A_F-zI-\diag_x\sum_{e\in\mathscr M_F(x)}q_e,
+ \qquad P_F(q,z)=H_F(q,z)^{-1}=G(\Ext(F,q),z).
+\]
+An assertion involving $P_F$ includes invertibility. A slot is a pair
+$(x,e)$ with $e\in\mathscr M_F(x)$. Construct $\cY_e$ from the
+finite non-backtracking continuations of $e$ (including the empty
+continuation at $h(e)$), joining each word to its one-step extensions.
+The corresponding full tree $\cX$ permits every initial edge from
+its root type. Join a disjoint copy of $\cY_e$ to $x$ at every slot
+to form $\TE(F)$.
+\end{definition}
+
+\nodeid{T.cover}
+\begin{lemma}[Physical cover entries]\label{bp:T.cover}\uses{T.extension,T.regularity,F.matrix,F.model}
+For a walk $\gamma$ with successive directed types $e_1,\ldots,e_k$ put
+$\cM(\gamma)=\prod_{a=1}^k(-m_{e_a})$, including the empty product.
+For $z\in\mathbb C_+$ the Green's function on $\cX$ satisfies
+$G_{xy}=m_x\cM([x,y])$ along the unique simple path. On $\cY_e$,
+$G_{ox}=m_e\cM([o,x])$ for the root $o$.
+\end{lemma}
+\begin{proof}
+Adjacency on each countable graph is bounded by $d_{\max}$ on
+$\ell^2$ by Cauchy--Schwarz applied at each vertex, and self-adjoint
+by symmetry on finitely supported vectors and density. The bound
+$\|(A-z)u\|\ge\eta\|u\|$ gives closed range, and the adjoint bound
+gives dense range. The inverse exists. Its diagonal has strictly
+positive imaginary part by the resolvent identity at $z,\bar z$.
+For the solution with a unit source at the root, the equation in
+each child subtree is that subtree's equation with a source equal
+to minus the parent value at the child. Thus the root diagonal $a_e$
+on $\cY_e$ satisfies $-1/a_e=z+\sum_{e\rightsquigarrow f}a_f$.
+Uniqueness gives $a_e=m_e$. Allowing all first edges gives the full
+root value $m_x$. The child equation supplies one factor $-m_f$ at
+each step. The inverse is transpose symmetric since adjacency is real
+and symmetric.
+\end{proof}
+
+\nodeid{T.schur}
+\begin{lemma}[Exact compression]\label{bp:T.schur}\uses{T.cover,T.extension,F.matrix}
+For all $z\in\mathbb C_+$ and finite $F$, the compression of
+$G(\TE(F),z)$ to $F$ equals $P_F(m,z)$. In particular a finite
+typed tree has entries $m_x\cM([x,y])$ at weight $m$.
+\end{lemma}
+\begin{proof}
+Eliminate the attached branches in the equation with source on $F$.
+The inverse of the exterior block exists by the preceding operator
+bound. Each disjoint branch subtracts $m_e$ at its attachment
+and contributes no mixed entry. The resulting finite matrix has a
+right inverse given by the compression. For a tree the completion is
+the full typed tree by the unique lift of each reduced word.
+\end{proof}
+
+\nodeid{T.variation}
+\begin{lemma}[Variation of the physical solution]\label{bp:T.variation}\uses{T.cover,T.regularity}
+At two regular parameters $z_j$ with heights $\eta_j$,
+\[
+ |m(z_1)-m(z_2)|_\infty+
+ |m^{\rm ver}(z_1)-m^{\rm ver}(z_2)|_\infty
+ \lesssim |z_1-z_2|/\sqrt{\eta_1\eta_2}.
+\]
+\end{lemma}
+\begin{proof}
+For either tree and a root $o$, the resolvent identity and
+Cauchy--Schwarz give the stated difference with an extra factor
+$\sqrt{\Im G_{oo}(z_1)\Im G_{oo}(z_2)}$. Indeed the squared column
+norm is $\Im G_{oo}/\eta$ by subtracting the adjoint resolvent,
+and the row has the same norm. Apply the regularity bound.
+\end{proof}
+
+\subsection{Path mass and the one-cycle kernel}
+
+\nodeid{T.transition}
+\begin{lemma}[A finite transition normalization]\label{bp:T.transition}\uses{T.regularity,F.model}
+Let $\rho$ denote the spectral radius. Set $v_e=\Im m_e/|m_e|^2$ and
+$\wM=B\diag(|m|^2)$. Then
+\[
+ v_e=\eta+\sum_{e\rightsquigarrow f}\Im m_f,\qquad
+ \wM v=v-\eta\mathbf 1,\qquad
+ \rho(\wM)\le 1-c\eta/(1+\eta).
+\]
+For admissible successors define
+$p_{ef}=\Im m_f/(v_e-\eta)$, and set all other entries to zero.
+This is stochastic, and $c\le p_{ef}\le1-c$ on its support.
+\end{lemma}
+\begin{proof}
+Take imaginary parts in the Dyson equation. The row sums after
+conjugating $\wM$ by $\diag(v)$ are $1-\eta/v_e$, and
+$v_e\le\eta+C$. This bounds the spectral radius by the maximum
+row sum. Each row has at least two successors, with comparable
+imaginary parts and bounded multiplicity. This gives both assertions
+about $p$. No choice of eigenvector is required.
+\end{proof}
+
+\nodeid{T.paths}
+\begin{lemma}[Exponential decay and stopped sums]\label{bp:T.paths}\uses{T.transition,T.identity,T.cover,T.extension}
+There is a fixed $0<\beta<1$ such that all non-backtracking
+walks $\gamma$ of length $k$ satisfy
+$|\cM(\gamma)|\le C\beta^k$, including repeated turns around a cycle.
+For non-backtracking walks in a finite typed graph $F$ starting at any fixed $i$,
+\[
+ \sum_{|\gamma|=k}|\cM(\gamma)|^2\lesssim1,\qquad
+ \sum_{\gamma} b_F(\mathrm{end}(\gamma))|\cM(\gamma)|^2\lesssim1.
+\]
+For a walk from $i$ to $j$ one also has
+$m_i\cM(\gamma)=m_j\cM(\gamma^{-1})$.
+\end{lemma}
+\begin{proof}
+On type words from $\pi(i)$ give the empty word mass one, the first
+step uniform probabilities, and every later step probabilities $p$.
+Write $w(\gamma)$ for the product probability. An initial factor
+$1/\deg(\pi(i))$ is included for a nonempty word. For $k\ge1$,
+\[
+ |\cM(\gamma)|^2
+ =|m_{e_1}|^2\frac{v_{e_1}}{v_{e_k}}
+ \prod_{a=1}^{k-1}\left[\Big(1-\frac{\eta}{v_{e_a}}\Big)p_{e_a e_{a+1}}\right]
+ \le C w(\gamma),
+\]
+where $v_e/v_f\asymp1$. Thus one may take $\beta=\sqrt{1-c}$,
+enlarging it as needed. A word has at most one lift from $i$.
+Summing masses of fixed length proves the first sum. Extend every
+walk by each missing direction at its endpoint. These directions
+are admissible because the reverse of the last step is present.
+The extended words form a prefix-free set, each of mass at least
+$c' w(\gamma)$. For a finite subset, extend all cylinders to the
+same depth and use disjointness. Taking the supremum over finite
+subsets proves the stopped sum. The reversal identity follows
+by multiplying the edge reciprocity identities.
+\end{proof}
+
+\nodeid{T.perron}
+\begin{lemma}[Perron normalization in the original notation]\label{bp:T.perron}\uses{T.transition,T.paths,F.model}
+The spectral radius $\lambda_1$ of $\wM$ is a positive eigenvalue.
+It satisfies $\lambda_1\asymp s_z^2$, with a positive right
+eigenvector $h$ satisfying $h_e\asymp h_f$ uniformly.
+For a nonempty non-backtracking walk of length $k$ put
+\[
+ \cM^{\rm PF}(\gamma)=
+ \lambda_1^{-k/2}\cM(\gamma)\sqrt{h_{e_k}/h_{e_1}} .
+\]
+Set $\cM^{\rm PF}=1$ for the trivial walk. After the first step
+the squared modulus is conserved upon summing over one-step
+extensions, and $|\cM(\gamma)|\lesssim|\cM^{\rm PF}(\gamma)|
+\lesssim\beta^k$ after enlarging $\beta<1$ if necessary.
+\end{lemma}
+\begin{proof}
+Every directed type can reach its reverse by a non-backtracking walk.
+Delete its underlying edge. The component at the head has minimum
+degree at least two and contains a cycle. Take a shortest path to
+a cycle, traverse the cycle, return along the path, and then cross
+the deleted edge in reverse. Consecutive steps never cancel.
+By connectivity, any two directed types can be joined by an ordinary
+walk. Replace any immediate reversal by such a detour. Thus for
+$n$ directed types, $A=\wM/s_z^2$ has $(I+A)^{n-1}$ strictly positive,
+with all entries bounded above and below by fixed constants.
+
+Maximize $\lambda\ge0$ subject to $Au\ge\lambda u$, $u\ge0$,
+$\sum_e u_e=1$. The feasible set is compact by the maximum column
+sum bound, and the uniform vector gives a positive lower bound for
+the maximum. If the inequality has strict slack anywhere, multiplying
+by $(I+A)^{n-1}$ makes every slack positive. Normalizing the new
+vector then permits a larger $\lambda$, a contradiction. Therefore
+$h=(I+A)^{n-1}u$ is a positive eigenvector with comparable coordinates.
+Conjugation by $\diag(h)$ gives constant row sum $\lambda$, so
+$\lambda_1=s_z^2\lambda$.
+
+The squared weight ratio for a step $e\rightsquigarrow f$ is
+$|m_f|^2h_f/(\lambda_1 h_e)$. These ratios sum to one and are
+uniformly positive. With at least two successors, each is at most
+$1-c$. The initial squared factor $|m_{e_1}|^2/\lambda_1$ is bounded,
+which proves decay. The raw comparison uses $\lambda_1\le1$.
+The preceding stopped-sum proof can thus also use this normalization.
+\end{proof}
+
+\nodeid{T.kernel}
+\begin{definition}[Positive path kernel]\label{bp:T.kernel}\uses{T.paths,T.extension}
+Let $F$ be finite and connected with at most one cycle. For
+$i,j\in F$ write $\mathcal W_{ij}$ for all non-backtracking walks
+in $F$ from $i$ to $j$, with the empty walk allowed at $i=j$.
+Define
+\[
+ W_{ij}=\sum_{\gamma\in\mathcal W_{ij}}|\cM(\gamma)|,
+ \qquad d_{ij}=\dist_F(i,j),\qquad D_F=\diam(F).
+\]
+All assertions below for disconnected graphs apply to each component,
+with zero kernel and zero inverse entries across components.
+\end{definition}
+
+\nodeid{T.moments}
+\begin{lemma}[Multiplicity, moments and square sums]\label{bp:T.moments}\uses{T.kernel,T.paths,T.regularity}
+Uniformly in $F,i,j,z$ on the regular domain,
+\begin{align*}
+ W_{ij}&\lesssim \max_{\gamma\in\mathcal W_{ij}}|\cM(\gamma)|
+ \lesssim\beta^{d_{ij}},&
+ W_{ij}^2&\lesssim\sum_{\gamma\in\mathcal W_{ij}}|\cM(\gamma)|^2,\\
+ \sum_{\gamma\in\mathcal W_{ij}}(1+|\gamma|)|\cM(\gamma)|
+ &\lesssim(1+d_{ij})W_{ij},&
+ \sum_x b_F(x)W_{ix}^2&\lesssim1,\quad
+ \sum_x W_{ix}^2\lesssim1+D_F .
+\end{align*}
+\end{lemma}
+\begin{proof}
+A tree admits just the simple path. With a cycle of length $L$,
+delete its edges to obtain rooted trees, one per cycle vertex.
+A walk avoiding the cycle edges, if available, is unique. Every
+other walk goes to the cycle, follows one orientation for a positive
+number of steps, then leaves along the final tree path. It cannot
+leave and return since that would force a reversal in a tree.
+For each orientation the shortest admissible positive arc has length
+in $[1,L]$, including $L$ when the two attachment vertices agree.
+Additional lengths are $nL$ and weights are multiplied by $a^n$
+with $a$ the oriented full-turn weight. Applying decay to $n$
+turns and taking $n$-th roots gives $|a|\le\beta^L$. There are at
+most three walks at each length. Summing both geometric series
+proves the first two bounds.
+
+For the moment bound it is important to compare the two orientations
+even when their lengths differ greatly. With $s=s_z$, choose constants
+$0<c_1<1$ and $C_1\ge1$ so that $c_1 s\le|m_e|\le C_1s$.
+A shortest path gives $W_{ij}\ge(c_1s)^{d_{ij}}$.
+Interpolating the bounds $C\beta^k$ and $(C_1s)^k$ yields
+$|\cM(\gamma)|\le C(\theta s^a)^k$ for a fixed small $a>0$
+and $\theta=\beta^{1-a}C_1^a<1$.
+Choose an integer $K$ with $Ka\ge1$ and $\theta^K\le c_1$.
+For $k\le K(1+d_{ij})$ use the definition of $W_{ij}$.
+The remaining geometric tail, including its factor $1+k$, is
+bounded by $C(1+d_{ij})(c_1s)^{d_{ij}}$, as required.
+
+The boundary sum follows from the squared bound and the stopped sum.
+For the full row sum, each initial representative has length at most
+$4D_F+1$. Indeed the two legs have lengths at most $D_F$, and opposite
+cycle vertices give $\lfloor L/2\rfloor\le D_F$.
+Bound $W_{ix}^2$ by a constant times the sum of squares of initial
+representatives and use the fixed-length bound through $4D_F+1$.
+\end{proof}
+
+\nodeid{T.bound}
+\begin{proposition}[The physical kernel and its imaginary part]\label{bp:T.bound}\uses{T.moments,T.identity,T.schur}
+For $P=P_F(m,z)$,
+\[
+ P_{ij}=m_i\sum_{\gamma\in\mathcal W_{ij}}\cM(\gamma),\qquad
+ |P_{ij}|\lesssim W_{ij},\quad
+ |\Im P_{ij}|\lesssim M_0(z),\quad
+ \sum_x b_F(x)|P_{ix}|^2\lesssim1.
+\]
+\end{proposition}
+\begin{proof}
+Call the proposed row $g_j$, and denote by $g_j^{[u]}$ its part
+ending with $u\to j$. Absolute convergence justifies grouping by
+the final edge. For $u\sim j$ in $F$,
+\[
+ g_j^{[u]}=-m_{uj}(g_u-g_u^{[j]}),\qquad
+ g_u^{[j]}=-m_{ju}(g_j-g_j^{[u]}).
+\]
+Hence $g_u=-m_{ju}g_j-g_j^{[u]}/m_j$ by reciprocity.
+The missing and present directions combine to give
+$(g H_F(m,z))_j=(g_j-\sum_{u\sim j}g_j^{[u]})/m_j
+=\mathbf 1_{i=j}$. This proves the formula by finite inversion.
+The absolute and boundary bounds follow from the kernel estimates.
+For the imaginary part, subtract the conjugate of
+$m_i\cM(\gamma)$, changing one factor at a time. A changed factor
+costs $C M_0$ and the products on either side are subwalks with
+combined length at least $k-1$ in the edge factors. The cost for
+the entire term is at most $C M_0(1+k)\beta^{\max(k-1,0)}$.
+Sum over lengths using multiplicity at most three.
+\end{proof}
+
+\subsection{Perturbed weights and localization}
+
+\nodeid{T.convolution}
+\begin{lemma}[Boundary convolution]\label{bp:T.convolution}\uses{T.moments,T.paths,T.regularity}
+The positive kernel obeys
+\[
+ \sum_x b_F(x)W_{ix}W_{xj}\lesssim(1+d_{ij})W_{ij}.
+\]
+\end{lemma}
+\begin{proof}
+Expand the left side into pairs of walks $\alpha:i\to x$ and
+$\delta:x\to j$. Cancel the maximal reversed overlap at $x$, writing
+$\alpha=\chi h$ and $\delta=h^{-1}\psi$. Then $\gamma=\chi\psi$
+is non-backtracking. The original pair is determined by $\gamma$,
+a cut position on it, and the deleted walk $h$ from that position
+to $x$. The weight is exactly
+$|\cM(\gamma)\cM(h)\cM(h^{-1})|$.
+For each cut, sum over all such $h$, allowing extra walks for an
+upper bound. By reversal, $|\cM(h^{-1})|\lesssim|\cM(h)|$. The stopped sum bounds this factor by a
+constant after including $b_F(x)$. Count the $1+|\gamma|$ cuts and
+apply the moment bound. All regroupings are of nonnegative sums.
+\end{proof}
+
+\nodeid{T.perturb}
+\begin{proposition}[Uniform perturbation for two weights]\label{bp:T.perturb}\uses{T.bound,T.convolution,T.moments,F.matrix}
+There is $c>0$ such that whenever
+$(1+D_F)|q_a-m(z)|_\infty\le c$ for $a=1,2$, both finite inverses
+$P_a=P_F(q_a,z)$ exist and satisfy
+\begin{align*}
+ |(P_a)_{ij}|&\lesssim W_{ij},&
+ |(P_1-P_2)_{ij}|&\lesssim(1+d_{ij})W_{ij}|q_1-q_2|_\infty,\\
+ \sum_x b_F(x)|(P_a)_{ix}|^2&\lesssim1,&
+ \sum_x |(P_a)_{ix}|^2&\lesssim1+D_F .
+\end{align*}
+In particular the entrywise difference is $O(|q_1-q_2|_\infty)$
+uniformly in the diameter.
+\end{proposition}
+\begin{proof}
+Set $P=P_F(m,z)$ and
+$U=\diag_x\sum_{e\in\mathscr M_F(x)}(q_e-m_e)$ for either weight.
+Induction using boundary convolution gives
+\[
+ |((PU)^kP)_{ij}|\le C_0 W_{ij}
+ \big(C_1(1+D_F)|q-m|_\infty\big)^k.
+\]
+Choose $c$ so the ratio is at most $1/2$. The finite matrix series
+converges entrywise. Left multiplication by $I-PU$ telescopes to
+$P$, so multiplication by $H_F(q,z)$ gives the identity.
+This proves invertibility and the pointwise estimate.
+Apply the exact inverse difference identity to $P_1,P_2$ and use
+boundary convolution once more, retaining $d_{ij}$ this time.
+The two row sums follow from the kernel bounds. Finally
+$\sup_{k\ge0}(1+k)\beta^k<\infty$.
+\end{proof}
+
+\nodeid{T.zchange}
+\begin{lemma}[Moving both arguments]\label{bp:T.zchange}\uses{T.perturb,F.matrix}
+If $(1+D_F)|q_a-m(z_a)|_\infty\le c$ for $a=1,2$, then
+\[
+ |(P_F(q_1,z_1)-P_F(q_2,z_2))_{ij}|
+ \lesssim |q_1-q_2|_\infty+(1+D_F)|z_1-z_2|.
+\]
+\end{lemma}
+\begin{proof}
+The inverse difference contains a diagonal change bounded at $x$ by
+$b_F(x)|q_1-q_2|_\infty+|z_1-z_2|$. Apply Cauchy--Schwarz to its
+two terms using the two row sums. The inverses are transpose symmetric.
+\end{proof}
+
+\nodeid{T.fixed}
+\begin{lemma}[Tree root and exposed cavity]\label{bp:T.fixed}\uses{T.perturb,T.nonzero,T.paths,F.matrix}
+Assume $|z|\le2d_{\max}$ and $(1+D_F)|q-m|_\infty\le c$ with $c$
+sufficiently small. For a tree $F$ rooted at $o$ and any $e$ with
+$h(e)=\pi(o)$, let $g=(P_F(q,z))_{oo}$. Then
+\[
+ \left|g-\frac{q_e}{1-q_eq_{\bar e}}\right|
+ \lesssim(1+D_F)|R(q,z)|_\infty .
+\]
+If $\bar e$ is missing at $o$, removing its filling gives an invertible
+matrix whose inverse at the root is $h=g/(1+q_{\bar e}g)$, where
+$|1+q_{\bar e}g|\gtrsim1$ and
+$|h-q_e|\lesssim(1+D_F)|R(q,z)|_\infty$.
+\end{lemma}
+\begin{proof}
+Set $e_o=e$ and let $e_x$ be the edge from the parent $p(x)$ to $x$
+in type coordinates. Define
+$v_o=q_e/(1-q_eq_{\bar e})$ and $v_x=-q_{e_x}v_{p(x)}$
+for $x\ne o$. At a nonroot, the parent contributes $-v_x/q_{e_x}$
+and the children and missing directions supply all successors of $e_x$.
+At the root,
+$1/v_o=-z-\sum_{t(f)=\pi(o)}q_f-R_e$. Thus
+\[
+ (H_F(q,z)v)_x=\mathbf1_{x=o}+R_{e_x}v_x,\qquad
+ g-v_o=-\sum_x (P_F(q,z))_{ox}R_{e_x}v_x.
+\]
+The lower bound on $|m_f|$ on this domain implies
+$|v_x|\le C\exp(CD_F|q-m|_\infty)|\cM([o,x])|$.
+The same path weight bounds the inverse entry, and summing its
+square layer by layer costs $C(1+D_F)$. This proves the first claim.
+For the second,
+$1+q_{\bar e}v_o=(1-q_eq_{\bar e})^{-1}$ is bounded away from zero.
+The error in replacing $v_o$ by $g$ is $O(c)$ by the residual bound.
+Apply the rank-one inverse identity after adding
+$q_{\bar e}$ to the root diagonal, and use
+\[
+ h-q_e=\frac{(1-q_eq_{\bar e})(g-v_o)}{1+q_{\bar e}g}.
+\]
+\end{proof}
+
+\nodeid{T.collar}
+\begin{lemma}[Removing singly attached trees]\label{bp:T.collar}\uses{T.fixed,T.perturb,T.moments,F.matrix}
+Take $|z|\le2d_{\max}$ and $(1+D_F)|q-m|_\infty\le c$ for small $c$.
+Let $F$ be connected with at most one cycle and $K$ a connected induced
+subgraph such that each component of $F\setminus K$ is a tree
+attached by exactly one edge. Then
+\[
+ \max_{i,j\in K}|(P_F(q,z))_{ij}-(P_K(q,z))_{ij}|
+ \lesssim (1+D_F)|R(q,z)|_\infty .
+\]
+\end{lemma}
+\begin{proof}
+Both the core and each attached tree have intrinsic diameter at most
+$D_F$, since no simple path between their vertices leaves the piece.
+Write $(l_a,u_a)$ for the attachment edges directed out of $K$,
+with types $e_a$. The exterior block at $u_a$ has exactly the
+filling toward $l_a$ removed. The preceding cavity estimate gives
+its inverse diagonal $h_a$ with
+$|h_a-q_{e_a}|\lesssim(1+D_F)|R|_\infty$.
+Schur complementation followed by the inverse difference identity gives
+\[
+ (P_F-P_K)_{ij}=\sum_a (P_K)_{i l_a}(h_a-q_{e_a})(P_F)_{l_a j},
+ \qquad i,j\in K,
+\]
+where the first inverse is restricted in the difference.
+Every non-backtracking walk in $F$ between vertices in $K$ stays in
+$K$, since a return through a tree forces a reversal. Thus the two
+positive kernels agree there. Each $l$ occurs at most $b_K(l)$
+times. The kernel boundary estimate bounds both sums of squared
+entries by constants, so Cauchy--Schwarz gives the conclusion.
+\end{proof}
+
+\nodeid{T.cut}
+\begin{lemma}[One remote cut]\label{bp:T.cut}\uses{T.perturb,T.moments,T.nonzero,F.matrix}
+Suppose $F$ is connected and unicyclic, $|z|\le 2d_{\max}$ and
+$(1+D_F)|q-m|_\infty\le c$ for small fixed $c$. Delete an edge $uv$ on its
+unique cycle to obtain $F'$, filling both freed directions with
+$q$. If $u,v$ are at distance at least $r$ from each of $i,j$ in
+$F$, then
+\[
+ |(P_F-P_{F'})_{ij}|\lesssim\beta^{2r}.
+\]
+\end{lemma}
+\begin{proof}
+The new graph is a tree of diameter at most $4D_F+1$, by the leg and
+cycle length bounds in the proof of the moment estimate. Its
+distances cannot decrease. The difference $H_{F'}-H_F$ is supported
+on $\{u,v\}^2$, with two entries $-1$ and diagonal entries
+$-q_{uv},-q_{vu}$ in type notation. All are bounded. In
+$P_F(H_{F'}-H_F)P_{F'}$ each of at most four summands has two
+inverse entries bounded by $C\beta^r$.
+\end{proof}
+
+\nodeid{T.localization}
+\begin{proposition}[Localization to a two-point neighbourhood]\label{bp:T.localization}\uses{T.collar,T.cut,T.perturb,F.geometry}
+Let $F$ be finite, connected, with at most one cycle and diameter $D_F$.
+Take $|z|\le 2d_{\max}$ and $(1+D_F)|q-m|_\infty\le c$ with $c$
+sufficiently small. If $K\subseteq F$ contains the induced
+$\cB_r(\{i,j\},F)$, then
+\[
+ |(P_F(q,z))_{ij}-(P_K(q,z))_{ij}|
+ \lesssim (1+D_F)|R(q,z)|_\infty+\beta^{2r}.
+\]
+\end{proposition}
+\begin{proof}
+Any connected subgraph has diameter at most $4D_F+1$, since every
+simple path uses at most two tree legs and at most one cycle arc.
+Thus the perturbation bound applies in every component of $K$.
+If $i,j$ are separated in $K$, a shortest path in $F$ must have
+length at least $2r+2$, since a shorter one lies in the two-point
+ball. The entry in $K$ vanishes and decay in $F$ suffices.
+
+Otherwise restrict $K$ to the component containing $i,j$. The ball
+is still contained, since each of its vertices is connected within
+it to one of the centres. If $F$ has a cycle that is not entirely
+in $K$, choose one cycle edge missing from $K$. At least one of its
+endpoints lies outside the ball, hence both are at distance at least
+$r$ from both centres. Use the remote cut estimate once.
+In the resulting graph either there is no cycle or its only cycle
+lies in $K$. Any omitted edge between vertices of $K$, exterior
+cycle, or pair of attachments of one exterior component would then
+produce a cycle with an edge outside $K$, a contradiction. The
+singly attached tree estimate now applies, with diameter at most
+$4D_F+1$. Adding the cut cost gives the result.
+\end{proof}
+
+\clearpage
+% ===== PARAMETERS =====
+\section{Scales and good events}
+
+\subsection{Choose the constants before the lift}
+
+\nodeid{P.scales}
+\begin{definition}[Parameter order and error functions]\label{bp:P.scales}\uses{F.geometry,F.spectral,T.paths,T.regularity}
+Keep $L=\log_b N$, $b=d_{\max}-1$, and choose
+$\beta\in[1/4,1)$ at least the path decay constant. Increase it towards
+one so that $2\kappa\le1-\fc$ for
+$\kappa=-\fc\log_b(\beta)/200>0$.
+Take $C_\ell\ge 3/(-\log_b\beta)$ and integers
+\[
+ \fa\ge\max\{12,\,2C_\ell+5,\,C_\ell+12\},\qquad
+ \fb\ge 10\fa,\qquad
+ r=\lfloor\fR/50\rfloor,\quad \ell=\lceil C_\ell\log_b L\rceil .
+\]
+From now on $N$ is sufficiently large. Let
+$\eta_{\min}=L^\fb/N$ and
+$\mathcal D_N=\{z\in\C_+(\mathfrak I):\eta\ge\eta_{\min}\}$.
+Use $\mathcal D_N^0$ for the part with $|z|\le 2d_{\max}$.
+Set $n=N\eta$, $s=M_0(z)=|\Im m^{\rm ver}(z)|_\infty$.
+For $\alpha\in\{1/2,2/3\}$ let $S_\alpha$ be the set of regular
+edges or cusps, respectively. Put
+\[
+ a_\alpha=\frac1{1+\alpha},\qquad
+ B_\alpha(u,z)=\max_{\tau\in S_\alpha}(u+|z-\tau|)^{-\alpha}
+ \quad(u>0).
+\]
+Take zero for the maximum over an empty set. Define
+\begin{align*}
+ e(z)&=\beta^r+\sqrt{s/n}+n^{-1}
+              +n^{-1}\sum_{\alpha} B_\alpha(n^{-a_\alpha},z),
+ &\varepsilon&=L^{3\fa}e(z),\\
+ \varepsilon_*&=\varepsilon\left(1+\sum_\alpha B_\alpha(\varepsilon,z)\right),
+ &\varphi&=L^{\fa+1}\sqrt{(s+\varepsilon_*+\varepsilon)/n}.
+\end{align*}
+In particular $a_{1/2}=2/3$ and $a_{2/3}=3/5$. These formulas
+retain both corrections of the quantitative theorem.
+\end{definition}
+
+\nodeid{P.size}
+\begin{lemma}[Radii and sample budgets]\label{bp:P.size}\uses{P.scales}
+We have $8\le r$, $1\le\ell\le r/4$, $\beta^\ell\le L^{-3}$,
+$N^{\fc-1}\le\beta^{2r}$ and $\beta^r\asymp N^{-\kappa}$.
+A sample of $\lceil L^6\rceil$ edges has at most $L^\fa$ endpoints.
+For nonnegative integers $m,\mu$, if $m+\mu\le C r b^{\ell+1}$ and $k=\lceil\max\{\mu,L^8\}\rceil$ then
+$M=m+2\mu k\le L^\fa$.
+\end{lemma}
+\begin{proof}
+The two floors give $r=\fc L/200+O(1)$ with $r\le\fc L/200$.
+Exponentiate and use the choice of $\kappa$. The ceiling implies
+$b^\ell\le bL^{C_\ell}$ and $\beta^\ell\le L^{-3}$.
+The two possible growth exponents in $\mu k$ are at most
+$2+2C_\ell$ and $9+C_\ell$, strictly below $\fa$. The fixed constants
+are absorbed for large $N$.
+\end{proof}
+
+\nodeid{P.cross}
+\begin{lemma}[The two crossover estimates]\label{bp:P.cross}\uses{P.scales,T.regularity}
+On $\mathcal D_N$, for each $\alpha$ one has
+\[
+ n^{-1}B_\alpha(n^{-a_\alpha},z)\le n^{-a_\alpha},\qquad
+ n^{-1}B_\alpha(\varepsilon,z)\lesssim e(z).
+\]
+\end{lemma}
+\begin{proof}
+The first assertion is $-1+a_\alpha\alpha=-a_\alpha$.
+For a fixed $\tau$ write $d=|z-\tau|$ and $u=n^{-a_\alpha}$.
+If $d\ge u$, then $(\varepsilon+d)^{-\alpha}\le
+2^\alpha(u+d)^{-\alpha}$. If $d<u$, then
+$\varepsilon\ge e(z)\ge 2^{-\alpha}n^{-1}u^{-\alpha}
+=2^{-\alpha}u$. This gives the same comparison up to a fixed
+constant. Maximize over $\tau$.
+\end{proof}
+
+\nodeid{P.bounds}
+\begin{lemma}[Uniform error budget]\label{bp:P.bounds}\uses{P.cross,P.size,T.regularity}
+Uniformly on $\mathcal D_N$,
+\begin{align*}
+ &L^{3\fa}(\beta^r+n^{-1})\le\varepsilon\lesssim L^{-2\fa},
+ \qquad \varepsilon\le\varepsilon_*\le 3\varepsilon^{1/3},
+ \qquad (1+r)\varepsilon_*=o(1),\\
+ &\varphi\lesssim L^{1-\fa/2}\varepsilon\le L^{-5}\varepsilon,
+ \qquad N^{\fc-1}\le\varepsilon^2,\qquad
+ L^{5\fa/4}\varepsilon^2=o(\varepsilon/L).
+\end{align*}
+\end{lemma}
+\begin{proof}
+Since $s$ is bounded, $e\lesssim N^{-\kappa}+n^{-1/2}$.
+Use $n\ge L^{10\fa}$ and that any fixed power of $L$ is
+$o(N^\kappa)$. Each stability term is at most
+$\varepsilon^{1-\alpha}$, giving the first line. Next
+\[
+ (s+\varepsilon_*+\varepsilon)/n
+ \lesssim e^2+\varepsilon e
+ \lesssim L^{3\fa}e^2 ,
+\]
+by the second crossover bound and $n^{-1}\le e$. Multiply the
+square root by $L^{\fa+1}$ and substitute $e=L^{-3\fa}\varepsilon$.
+The last two bounds follow by squaring the lower bound and using
+$L^{1+5\fa/4}\varepsilon=O(L^{1-3\fa/4})$.
+\end{proof}
+
+\nodeid{P.order}
+\begin{lemma}[Vertical order and short steps]\label{bp:P.order}\uses{P.scales,T.cover,T.regularity}
+At fixed $E$, $\varepsilon(E+\mathrm i\eta)$ is nonincreasing in
+$\eta$. For $z,w\in\mathcal D_N$, $|w-z|\le C/N$ with fixed $C$,
+both ratios $\varepsilon(w)/\varepsilon(z)$ and
+$\varepsilon_*(w)/\varepsilon_*(z)$ equal $1+O_C(1/(N\eta))$.
+\end{lemma}
+\begin{proof}
+For a cover root $o$ of type $i$ let $G_z$ denote the cover inverse.
+The quantity $\Im m_i(z)/\eta=\|G_z\mathbf e_o\|_2^2$ decreases
+with height. Indeed, putting $H=A_{\cX}-EI$, this square is
+$\langle\mathbf e_o,(H^2+\eta^2 I)^{-1}\mathbf e_o\rangle$,
+whose derivative is $-2\eta\|(H^2+\eta^2 I)^{-1}\mathbf e_o\|^2$.
+Take the maximum over types. The reciprocal of an individual edge
+or cusp correction is
+$(n^{1/\alpha}|z-\tau|+n^{1/\alpha-a_\alpha})^\alpha$,
+nondecreasing with height. This proves the first claim.
+
+Write $u=C/(N\eta)=o(1)$. The heights, the distances to any real
+$\tau$, and the two values of $n$ change by relative factors $1+O(u)$.
+The resolvent identity bounds the norm of
+$(G_w-G_z)\mathbf e_o$ by $|w-z|\|G_z\mathbf e_o\|_2/\Im w$.
+Hence the squared norms have the same relative control, without
+any lower bound on the density. Sums, maxima, products and fixed real
+powers of positive quantities preserve this comparison. Identically
+zero terms can be dropped. Apply this first to $e$ and then to
+$\varepsilon_*$.
+\end{proof}
+
+\subsection{Predicates with explicit slack}
+
+\nodeid{P.balls}
+\begin{lemma}[Two-centre geometry]\label{bp:P.balls}\uses{F.geometry,P.size}
+For $\cG\in\bar\Omega$ define
+$F_{xy}=\cB_r(\{x,y\},\cG)$. Each component contains at most one
+cycle and has diameter at most $4r+1$.
+\end{lemma}
+\begin{proof}
+If the balls intersect or share a connecting edge, the centres are
+within $2r+1$. A shortest path lies in the union. Connecting any two
+vertices via the centres gives the diameter bound, and the union lies
+in the radius-$(3r+1)$ ball about $x$, with $3r+1\le\fR$. Otherwise
+use each single-centre ball. This also treats $x=y$.
+\end{proof}
+
+\nodeid{P.events}
+\begin{definition}[The bootstrap predicates]\label{bp:P.events}\uses{P.scales,P.balls,F.empirical,T.extension,T.dyson}
+On $\bar\Omega$ define the nonnegative tests
+\[
+ U(z)=|Q-m|_\infty,\qquad \rho(z)=|R(Q,z)|_\infty,\qquad
+ \Lambda(z)=\max_{x,y\in\bG}|G_{xy}(z)-(P_{F_{xy}}(Q,z))_{xy}|.
+\]
+For $a>0$ let $\Omega_a(z)$ require membership in $\bar\Omega$,
+nonzero directed coordinates, existence of every indicated inverse, and
+\[
+ U(z)\le a\varepsilon_*(z),\qquad
+ \rho(z)+\Lambda(z)\le a\varepsilon(z).
+\]
+Write $\Omega=\Omega_1$ and $\Omega^-=\Omega_{1/2}$.
+An undefined test fails the predicate. Equivalently encode a conjunction
+of the domain conditions and inequalities using total inverses.
+The a priori bounds used separately are
+(A1) $\Lambda\le\varepsilon$, (A2) $\rho\le\varepsilon$ and
+(A3) $U\le\varepsilon_*$. The predicate always retains the sum constraint.
+\end{definition}
+
+\nodeid{P.domain}
+\begin{lemma}[Safe evaluation in the bounded region]\label{bp:P.domain}\uses{P.events,P.bounds,P.balls,T.nonzero,T.perturb,F.empirical}
+If $\cG\in\bar\Omega$, $z\in\mathcal D_N^0$, and
+$U(z)\le 2\varepsilon_*(z)$, then the directed coordinates and
+empirical vertex averages have modulus comparable to one, every
+comparison inverse exists, and
+$|Q^{\rm ver}-m^{\rm ver}|_\infty\lesssim U(z)$.
+\end{lemma}
+\begin{proof}
+Apply the denominator estimate to $q=Q$ and use empirical reconstruction.
+On each component $(1+\diam)U=o(1)$, so the uniform perturbation
+bound applies. Direct sums handle disconnected pairs.
+\end{proof}
+
+\clearpage
+% ===== SWITCHING =====
+\section{Switching on the finite space of lifts}
+
+The two improvements use the same experiment. A sample specifies groups
+of edges. Erasing the pairings within these groups partitions the joint
+sample space into finite classes. We count each class under the uniform
+law on \emph{all} labelled lifts. In particular, the event
+$\bar\Omega$ can enter a test for a bad graph, but we never restrict the
+set of completions to graphs in $\bar\Omega$.
+
+\subsection{Erasing and restoring pairings}
+
+\nodeid{S.erase}
+\begin{definition}[Labelled groups and retained data]\label{bp:S.erase}\uses{F.model}
+Fix total orders on vertices and base edge types. A sample $\mathbf S$
+is a labelled family of finite sets of oriented lift edges. Group
+$\alpha$ has a specified directed type $e_\alpha$, initial vertices
+$V_\alpha$, terminal vertices $W_\alpha$ and size $n_\alpha$. Require
+that each \emph{unoriented} lift edge is used at most once in the whole
+family. An edge of type $e_\alpha$ has exactly one endpoint in each
+of the two prescribed fibres. Thus its matching within this group is
+a bijection $b_\alpha:V_\alpha\to W_\alpha$.
+
+Erase the sampled edges to obtain $\cG_0$ and retain
+\[
+ F=(\cG_0,(e_\alpha,V_\alpha,W_\alpha)_\alpha).
+\]
+Fixed public parameters such as a pair of root vertices and
+prescribed base walks are implicit. A completion restores one bijection
+per group. Write $\mathfrak M(f)$ for the set of resulting graphs when
+$F=f$. A sampling failure is a separate outcome, with the entire graph
+retained and no groups. Its admissibility test is always false.
+\end{definition}
+
+\nodeid{S.complete}
+\begin{lemma}[Completion bijection]\label{bp:S.complete}\uses{S.erase}
+For data arising by erasure, restoration defines a bijection
+\[
+ \prod_\alpha \operatorname{Bij}(V_\alpha,W_\alpha)
+       \longrightarrow \mathfrak M(f)\subseteq \GNH .
+\]
+The completion determines the sample given $f$. For any one completion,
+uniform independent permutations $\sigma_\alpha$ of the $n_\alpha$
+indices generate a uniform completion by the rule
+\[
+  (v_{\alpha,s},w_{\alpha,s})
+       \longmapsto (v_{\alpha,s},w_{\alpha,\sigma_\alpha(s)}).
+\]
+Denote the new graph and groups by $\cG^\sigma,\mathbf S^\sigma$.
+\end{lemma}
+\begin{proof}
+Fix one unoriented base edge and put all its groups in the same
+orientation by exchanging initial and terminal sets when necessary.
+The sets on each side are disjoint across these groups, since the
+original matching is a bijection and the erased edges were distinct.
+The unused part of the matching pairs the two complementary sets.
+Every restoration is therefore a perfect matching on this base edge.
+Different base edges correspond to different pairs of fibres. This
+also proves simplicity and allows us to recover each group by
+restriction of the restored matching to its prescribed initial set.
+The map is injective and surjectivity is the definition of completion.
+Number the initial vertices in any order, pairing their old terminals
+in the corresponding order. Every new bijection gives exactly one
+permutation of the old terminals. Multiply these bijections over the
+groups. Empty products have one element.
+\end{proof}
+
+\nodeid{S.uniform}
+\begin{lemma}[Conditional uniformity]\label{bp:S.uniform}\uses{S.complete}
+Let $\P$ be uniform on $\GNH$, $K_\Gamma$ a sampling law on group
+families for $\Gamma$, and
+$\P'(\Gamma,s)=|\GNH|^{-1}K_\Gamma(s)$. Suppose that for every
+retained value $f$ of positive mass the number
+\[
+ K_\Gamma\{s:F(\Gamma,s)=f\}=a_f
+ \qquad (\Gamma\in\mathfrak M(f))
+\]
+is constant on all completions. Then the conditional joint law given
+$f$ is uniform on the restored graph and group pairs. Its mass on
+each such pair is $\prod_\alpha (n_\alpha !)^{-1}$. In particular
+the pairings are conditionally independent.
+\end{lemma}
+\begin{proof}
+No other graph can give $f$. By the completion bijection, the mass of
+each contributing pair is $a_f/|\GNH|$. The sum is
+$|\mathfrak M(f)|a_f/|\GNH|>0$. Division and
+$|\mathfrak M(f)|=\prod_\alpha n_\alpha!$ prove the formula. On the
+product of bijection sets the uniform mass factors into its marginals.
+\end{proof}
+
+\nodeid{S.transfer}
+\begin{lemma}[Probability transfer]\label{bp:S.transfer}\uses{S.uniform}
+Let $J\subseteq\GNH$ be a graph event and $C(\Gamma)$ an admissibility
+test on group families. Under the hypothesis of conditional uniformity,
+assume that for some $c>0$, $\delta\geq0$,
+\[
+ \begin{aligned}
+ &K_\Gamma(C(\Gamma))\ge c
+       &&(\Gamma\in J),\\
+ &\P_\sigma\{\Gamma^\sigma\in J,\ 
+      \mathbf S^\sigma\in C(\Gamma^\sigma)\}\le\delta
+       &&(\Gamma\in J,\ \mathbf S\in C(\Gamma)).
+ \end{aligned}
+\]
+It suffices to check the second line for samples in the support of
+$K_\Gamma$. Then $\P(J)\le\delta/c$.
+\end{lemma}
+\begin{proof}
+Define $D=\{(\Gamma,s):\Gamma\in J,\ s\in C(\Gamma)\}$. Sum first
+over graphs to get $\P'(D)\ge c\,\P(J)$. In any positive-mass class
+$f$, the conditional probability of $D$ is zero if the class misses
+$D$. Otherwise choose its first member in $D$ in a fixed order.
+Uniform rematching from that member has the conditional law of the
+whole class. The second hypothesis bounds the fraction in $D$ by
+$\delta$. Summing over the classes gives $\P'(D)\le\delta$.
+In particular, a probabilistic upper bound on the second line can
+be proved by containment in an exceptional set of permutations,
+without conditioning the permutation law on return to $D$.
+\end{proof}
+
+\subsection{Two sampling laws}
+
+\nodeid{S.single}
+\begin{lemma}[Single type]\label{bp:S.single}\uses{S.uniform,F.reveal}
+For a fixed directed type $(i,j)$ choose a uniform $\mu$-subset of
+the $N$ initial vertices in $\mathbb G_i$, $0\le\mu\le N$, and mark
+their edges of that type as one group. Conditional uniformity holds.
+\end{lemma}
+\begin{proof}
+The retained initial set specifies the unique choice on each
+completion. Its probability is $\binom{N}{\mu}^{-1}$.
+\end{proof}
+
+\nodeid{S.protocol}
+\begin{definition}[Sampling outside a prescribed collar]\label{bp:S.protocol}\uses{S.erase,F.geometry,F.reveal}
+Fix roots $x,y$, an integer $\ell\ge0$, and a finite list of base
+walks, each starting at the type of its specified root. Include the
+two length-zero walks. Lift these walks from the roots in \emph{every}
+graph by successively taking the unique neighbour of the required
+type. Let $\mathbb S$ be the union of visited vertices and $\cT$ the
+induced ball of radius $\ell$ about $\mathbb S$. Denote its vertex
+set by $\mathbb T$. List the outgoing pairs $(l_\alpha,e_\alpha)$
+in a fixed order, where $l_\alpha\in\mathbb T$ and its neighbour
+$a_\alpha$ of type $e_\alpha$ lies outside $\mathbb T$. Write $\mu$
+for the number of pairs. Each pair prescribes a group whose
+distinguished edge is $(l_\alpha,a_\alpha)$ with index $0$.
+
+Choose an integer $k\ge 0$ determined by the prescribed data,
+$\cT$ and the outgoing pairs. For an unoriented base edge $b$, let
+$D_b$ be the pool of lift edges over $b$ with both endpoints outside
+$\mathbb T$, let $n_b=|D_b|$, and let $m_b$ count outgoing pairs over
+$b$ in either direction. Abort if any $k m_b>n_b$. Otherwise choose,
+uniformly over all possibilities, disjoint $k$-subsets of $D_b$ for
+the $m_b$ labelled groups. Make these choices independently across
+$b$. Orient each donor edge in the prescribed group direction.
+\end{definition}
+
+\nodeid{S.collar}
+\begin{lemma}[Invariance of the collar experiment]\label{bp:S.collar}\uses{S.protocol,S.uniform}
+All completions preserve the traced walks, $\cT$, the list of outgoing
+pairs, $k$ and the pool sizes. The hypothesis of conditional uniformity
+holds with
+\[
+ a_f=\prod_b \frac{(n_b-km_b)!\,(k!)^{m_b}}{n_b!}
+\]
+for every successful class. Also $N-|\mathbb T|\le n_b\le N$.
+Equivalently, one can draw ordered donor slots independently from
+all $N$ edges over their types, condition on membership in the pools
+and distinctness within each unoriented type, then forget the order
+within each donor set.
+\end{lemma}
+\begin{proof}
+All terminal sets of the erased groups lie outside $\mathbb T$.
+The distinguished initial vertex of each group belongs to $\mathbb T$
+and every other initial vertex lies outside. Thus the induced graph
+on $\mathbb T$ and the list of outgoing pairs remain unchanged under
+any completion. The prescribed walks use internal edges only. Uniqueness
+of each lifted step gives exactly the original walks. Every path of
+length at most $\ell$ from $\mathbb S$ in the original graph stays
+in $\mathbb T$. If a new path of this length first leaves $\mathbb T$,
+its internal prefix reaches an outgoing pair in fewer than $\ell$
+steps. This prefix followed by the old outgoing edge contradicts the
+old ball definition. The recomputed ball is therefore exactly $\cT$.
+
+Each pool loses one edge from the full matching for every matching
+edge incident to $\mathbb T$. The number of such edges is at most
+$|\mathbb T|$ and is determined by the internal edges and the outgoing
+pairs. On a completion the unique marked edge of a group starting in
+$\mathbb T$ is its distinguished edge. The remaining edges in that
+group are an eligible donor subset. There are
+$n_b!/((n_b-km_b)!(k!)^{m_b})$ assignments over $b$, by first filling
+ordered slots injectively and then forgetting the $k!$ orders in each
+group. Their reciprocal probabilities give the claimed product.
+Independent uniform draws give equal mass to each ordered list before
+conditioning, which proves the alternative description. Failure classes
+are singletons.
+
+Any requirement that the traced walks encode a shortest path or a
+particular cycle is tested on the graph in $J$. A new completion is
+tested afresh. The sampling rule itself never inspects this requirement.
+\end{proof}
+
+\subsection{Finite sampling estimates}
+
+\nodeid{S.variance}
+\begin{lemma}[Variance of a subset mean]\label{bp:S.variance}\uses{}
+Let $X_1,\ldots,X_N\in\mathbb C$ be fixed with mean $\bar X$ and
+$V=N^{-1}\sum_j|X_j-\bar X|^2$. For a uniform $m$-subset $U$,
+$1\le m\le N$ and $N\ge2$, the sample mean $Z$ satisfies
+\[
+ \mathbb E Z=\bar X,\qquad
+ \mathbb E|Z-\bar X|^2=\frac{N-m}{m(N-1)}V.
+\]
+If $0\le X_j\le b$ then $V\le b\bar X$.
+\end{lemma}
+\begin{proof}
+A fixed index is included with probability $m/N$ and two distinct
+indices with probability $m(m-1)/(N(N-1))$, by counting inclusion
+indicators on all ordered distinct pairs. The sum of products
+$(X_i-\bar X)\overline{(X_j-\bar X)}$ over distinct indices is $-NV$.
+Expand the squared sum, take expectations and divide by $m^2$.
+For real nonnegative entries, use $X_j^2\le bX_j$.
+\end{proof}
+
+\nodeid{S.increments}
+\begin{lemma}[Bounded increments on a finite space]\label{bp:S.increments}\uses{}
+Reveal a finite experiment in stages. Suppose that, on each
+positive-mass history before stage $j$, the real increment $Y_j$ has
+conditional mean zero and values in an interval of length at most
+$2d_j$, with deterministic $d_j\ge0$. Each increment is determined by
+the history through its stage. For $t>0$ and $D=\sum_j d_j^2>0$,
+\[
+ \mathbb P\{|\textstyle\sum_j Y_j|>t\}\le 2\exp(-t^2/(2D)).
+\]
+For $D=0$ the sum is identically zero on the support.
+\end{lemma}
+\begin{proof}
+On a fixed history set $g(s)=\ln\mathbb E[\exp(sY_j)\mid
+\text{history}]$. This is the logarithm of a positive finite sum.
+Then $g(0)=g'(0)=0$, and differentiation twice gives the variance
+under weights proportional to the original probabilities times
+$\exp(sY_j)$. Subtraction of the interval midpoint bounds this variance
+by $d_j^2$. Integrating twice gives $g(s)\le s^2d_j^2/2$.
+Sum over the last stage and iterate backwards to bound the exponential
+moment of the sum by $\exp(s^2D/2)$. Apply Markov's inequality at
+$s=t/D$ to the sum and its negative. An interval of length zero with
+mean zero contains only the value zero.
+\end{proof}
+
+\nodeid{S.hoeffding}
+\begin{lemma}[Complex concentration]\label{bp:S.hoeffding}\uses{S.increments}
+For independent complex random variables $X_j$ on finite spaces,
+$|X_j|\le b_j$, deterministic $c_j\in\mathbb C$, and $t>0$,
+\[
+ \mathbb P\left\{
+   \left|\sum_j c_j(X_j-\mathbb E X_j)\right|>t
+ \right\}\le 4\exp\left(-\frac{t^2}{4\sum_j |c_j|^2 b_j^2}\right).
+\]
+For the mean $Z$ of a uniform $k$-subset of $n$ complex values of
+modulus at most $b$, with population mean $\bar X$ and $1\le k\le n$,
+\[
+ \mathbb P\{|Z-\bar X|>t\}\le 4\exp(-kt^2/(4b^2)).
+\]
+A zero denominator in either exponent gives the bound zero.
+\end{lemma}
+\begin{proof}
+Use the real and imaginary parts separately with threshold
+$t/\sqrt{2}$. In the independent case reveal the variables one at
+a time and take $d_j=|c_j|b_j$. For the subset, the case $n=k$
+is deterministic. Otherwise draw the first $k$ entries of a uniform
+permutation and reveal them successively. For either real coordinate,
+write $u_j$ for the value revealed at step $j$ and $a_{j-1}$ for the
+previous mean among the $n-j+1$ remaining values. After step $j$ the
+conditional expectation of the sum of the first $k$ coordinates is
+$\sum_{i\le j}u_i+(k-j)a_j$. Subtract the preceding expectation,
+use $(n-j)a_j=(n-j+1)a_{j-1}-u_j$ and divide by $k$. The increment is
+\[
+ \frac{n-k}{k(n-j)}(u_j-a_{j-1}).
+\]
+It is conditionally centred and has range length at most $2b/k$.
+The increments telescope to the centred sample mean. Apply the
+previous lemma with $D=b^2/k$ and sum the two tail bounds.
+\end{proof}
+
+\nodeid{S.fixed}
+\begin{lemma}[Fixed points and fixed distinguished edges]\label{bp:S.fixed}\uses{}
+Let $\sigma$ be a uniform permutation on $m$ symbols. Alternatively
+let $\sigma_1,\ldots,\sigma_m$ be independent uniform permutations
+of $\{0,\ldots,k\}$ with $k+1\ge m$. In the first case let $Z$ count
+fixed points, in the second let $Z$ count groups with $\sigma_j(0)=0$.
+For every integer $t\ge1$, $\mathbb P\{Z\ge t\}\le1/t!$.
+For $t\ge c\log N$ with fixed $c>0$, this is $O(N^{-q})$ for
+every fixed $q>0$.
+\end{lemma}
+\begin{proof}
+If $t>m$ the event is empty. Otherwise sum over all $\binom mt$
+choices of fixed symbols or groups. The probability for a given
+choice is $(m-t)!/m!$ or $(k+1)^{-t}$, respectively. In the latter
+case use $\binom mt\le m^t/t!$. Finally at least $t/2$ factors in
+$t!$ are at least $t/2$, so $\log(t!)/\log N\to\infty$ under the
+stated lower bound.
+\end{proof}
+
+\subsection{The supported perturbation}
+
+\nodeid{S.xi}
+\begin{definition}[Switching matrix]\label{bp:S.xi}\uses{S.complete}
+For coordinate vectors $\mathbf e_u$ put
+$\Delta_{uv}=\mathbf e_u\mathbf e_v^{\mathsf T}+
+\mathbf e_v\mathbf e_u^{\mathsf T}$ and set
+\[
+ \Xi^\sigma=\sum_{\alpha,s}
+ \left(\Delta_{v_{\alpha,s}w_{\alpha,s}}-
+       \Delta_{v_{\alpha,s}w_{\alpha,\sigma_\alpha(s)}}\right).
+\]
+Thus $A^\sigma=A-\Xi^\sigma$. If $p=\sum_\alpha n_\alpha$,
+then $\sum_{u,v}|\Xi^\sigma_{uv}|\le4p$ by the triangle inequality.
+Any vertex set $U$ containing all endpoints supports this matrix on
+$U\times U$. Overlaps of vertices across different types are allowed.
+\end{definition}
+
+\nodeid{S.woodbury}
+\begin{lemma}[Green's function under rematching]\label{bp:S.woodbury}\uses{S.xi,F.matrix}
+Let $\Im z>0$ and let $U$ be as above. Set $X=\Xi^\sigma_{UU}$.
+All inverses below exist, and
+\[
+ \begin{aligned}
+ G^\sigma&=G+G\Xi^\sigma G^\sigma,\\
+ G^\sigma_{xy}&=G_{xy}+
+      G_{xU}X(I-G_{UU}X)^{-1}G_{Uy},\\
+ (G^\sigma_{UU})^{-1}&=(G_{UU})^{-1}-X .
+ \end{aligned}
+\]
+The same formulas hold for the two principal minors obtained by
+deleting any fixed set of vertices, restricting $\Xi^\sigma$ to the
+remaining indices and replacing $U$ by its remaining part.
+\end{lemma}
+\begin{proof}
+Multiplying $(A-zI-\Xi^\sigma)G^\sigma=I$ on the left by $G$
+gives the first identity. The imaginary part of $G$ as a Hermitian
+form is $\eta G^*G>0$. Its compression to $U$ is positive definite,
+so $G_{UU}$ has trivial kernel. The same holds after rematching.
+Restrict the first identity to $U\times U$ to get
+\[
+ (I-G_{UU}X)G^\sigma_{UU}=G_{UU}.
+\]
+This proves invertibility of the left factor and gives the inverse
+block formula by multiplying on the left by $(G_{UU})^{-1}$ and on
+the right by $(G^\sigma_{UU})^{-1}$. Restricting just the rows gives
+$(I-G_{UU}X)G^\sigma_{Uy}=G_{Uy}$. Substitute into the first identity
+to obtain the entry formula. Principal adjacency submatrices are
+real symmetric and their difference is the restricted perturbation,
+so the same argument applies after deletion.
+\end{proof}
+
+\clearpage
+% ===== RESIDUAL =====
+\section{Improving the Dyson residual by rematching one type}
+
+Fix a spectral parameter in the bounded part of the bootstrap domain
+and an oriented base edge $e=(i,j)$. In this section put
+$L=\log N$, $t=\varepsilon/L^3$ and $s=|\Im m^{\rm ver}|_\infty=M_0(z)$.
+We first prove deterministic estimates on $\Omega(z)$.
+The permutation estimate will only use these hypotheses on the
+\emph{initial} lift. The last step is a probability estimate for
+a fixed $z$, with constants uniform in $z$.
+
+\subsection{From matrix entries to an average of scalar defects}
+
+\nodeid{R.vertex}
+\begin{lemma}[Empirical denominators]\label{bp:R.vertex}\uses{F.empirical,T.dyson,T.regularity,P.bounds,P.events}
+On $\Omega(z)$, for all types,
+\[
+ |Q_i-m_i|+|p_e+m_i m_e|\lesssim\varepsilon_*,
+ \qquad |Q_i|\asymp |Q_e|\asymp |p_e|\asymp 1 .
+\]
+\end{lemma}
+\begin{proof}
+Write $u_i=\sum_{t(f)=i}(Q_f-m_f)$, where $t(f)$ denotes the tail.
+Vertex reconstruction gives $1/Q_i=1/m_i-u_i$.
+Since $|m_i u_i|\le C d_{\max}\varepsilon_*\le 1/2$ for large $N$,
+\[
+ Q_i=\frac{m_i}{1-m_i u_i},\qquad Q_i-m_i=\frac{m_i^2 u_i}{1-m_i u_i}.
+\]
+The deterministic edge and vertex moduli are bounded above and
+away from zero on this domain. Apply $|Q_e-m_e|\le\varepsilon_*$
+and $p_e=-Q_iQ_e$.
+\end{proof}
+
+\nodeid{R.data}
+\begin{definition}[Fiber averages and two-site defects]\label{bp:R.data}\uses{F.model,F.matrix,F.geometry,P.scales}
+Write $\langle f\rangle_i=N^{-1}\sum_{v\in\bG_i} f(v)$ and
+$\bG_i^{\rm tr}=\{v\in\bG_i:\cB_{r+1}(v,\cG)\text{ is a tree}\}$.
+For the edge from $v$ to $w=v_e$, set
+\[
+ A_v=G_{vv},\quad B_v=G_{vw},\quad C_v=G_{ww},\quad
+ D_v=\begin{pmatrix}A_v&B_v\\B_v&C_v\end{pmatrix},\quad
+ \zeta_{vw}=B_v^2-B_v-A_v C_v.
+\]
+All products in this polynomial are complex products without conjugation.
+When taking a fibre average, $\zeta$ means $v\mapsto\zeta_{vv_e}$.
+\end{definition}
+
+\nodeid{R.entries}
+\begin{lemma}[Entry bounds and fluctuations on tree neighbourhoods]\label{bp:R.entries}\uses{R.data,F.empirical,T.bound,T.perturb,P.events,P.bounds,P.balls}
+On $\Omega(z)$,
+\[
+ \max_{u,v\in\bG}|G_{uv}|\lesssim 1,\qquad
+ \max_{u\in\bG}\Im G_{uu}\lesssim s+\varepsilon_*+\varepsilon .
+\]
+Moreover $|\bG_i\setminus\bG_i^{\rm tr}|\le N^{\fc}$, and for $v\in\bG_i^{\rm tr}$,
+\[
+ |A_v-Q_i|+|B_v-p_e|+|C_v-Q_j|\lesssim\varepsilon .
+\]
+\end{lemma}
+\begin{proof}
+If the induced radius-$r$ neighbourhood of a pair $u,v$ is connected,
+then $\operatorname{dist}_{\cG}(u,v)\le 2r+1$ and the neighbourhood lies inside
+$\cB_{3r+1}(u,\cG)$. Its internal diameter is at most $4r+1$,
+by concatenating paths to the two centres with a shortest path between
+them. Otherwise each component is a ball and the comparison entry
+between the two components vanishes. Thus every relevant component
+has at most one cycle and $(1+4r+1)\varepsilon_*=o(1)$.
+The bounded weighted extension entries at $Q$, followed by the
+a priori comparison, prove the first estimate. For the diagonal, compare
+the extensions at $Q$ and $m$ at cost $O(\varepsilon_*)$ and use the
+imaginary part bound at $m$.
+
+Since $r+1\le\fR$, the exceptional count follows from $\bar\Omega$.
+For $v,v'\in\bG_i^{\rm tr}$ the rooted radius-$(r+1)$ balls are
+isomorphic with types preserved. Indeed, every vertex at depth at most
+$r+1$ corresponds to its unique nonbacktracking type path from the root.
+Conversely, each such path lifts uniquely and has distinct vertices
+because the ball is a tree. The isomorphism matches $v_e$ with $v'_e$.
+It therefore matches the radius-$r$ comparison domains for the root,
+the neighbour and the pair. All three are contained in these balls,
+including every path of length at most $r$ from either endpoint.
+Missing types are preserved, so the three corresponding comparison
+entries at $Q$ are identical. Each of $A,B,C$ consequently has
+oscillation at most $2\varepsilon$ on $\bG_i^{\rm tr}$.
+For any one of them, denoted by $f$, we have
+\[
+ |f(v)-\langle f\rangle_i|
+ \le 2\varepsilon+2\max_{u\in\bG_i}|f(u)|N^{\fc-1}
+ \lesssim\varepsilon ,
+\]
+using $N^{\fc-1}\le\beta^{2r}\le\varepsilon^2$.
+The three means are $Q_i,p_e,Q_j$, respectively, since $v\mapsto v_e$
+is a bijection.
+\end{proof}
+
+\nodeid{R.defect}
+\begin{lemma}[Exact signed defect identity]\label{bp:R.defect}\uses{R.vertex,R.data,F.empirical,T.dyson}
+On $\Omega(z)$,
+\begin{align*}
+ -p_eQ_j R_e(Q,z)
+ &=p_e^2-p_e-Q_iQ_j\\
+ &=\langle\zeta\rangle_i-\langle(B-p_e)^2\rangle_i
+       +\langle(A-Q_i)(C-Q_j)\rangle_i .
+\end{align*}
+\end{lemma}
+\begin{proof}
+Symmetry and the fibre bijection give $p_{\bar e}=p_e$.
+Reconstructing at $j$ gives
+$R_e=-1/Q_e+1/Q_j+Q_{\bar e}=Q_i/p_e+(1-p_e)/Q_j$.
+Multiply by $-p_e Q_j$. For the second equality expand $B^2$ and $AC$
+around their fibre means. The terms linear in the centred variables
+have zero mean.
+\end{proof}
+
+\nodeid{R.reduce}
+\begin{lemma}[Reduction and pointwise defect bounds]\label{bp:R.reduce}\uses{R.defect,R.entries,P.bounds,P.events}
+On $\Omega(z)$,
+\[
+ \langle\zeta\rangle_i=-p_eQ_jR_e(Q,z)+O(\varepsilon^2),
+ \qquad
+ |R_e(Q,z)|\lesssim\langle |\zeta|\rangle_i+\varepsilon^2.
+\]
+For each $v\in\bG_i$ one has $|\zeta_{vv_e}|\lesssim 1$,
+improving to $|\zeta_{vv_e}|\lesssim\varepsilon$ on $\bG_i^{\rm tr}$.
+\end{lemma}
+\begin{proof}
+Both quadratic terms in Lemma~\ref{bp:R.defect} have absolute
+average $O(\varepsilon^2+N^{\fc-1})=O(\varepsilon^2)$ by splitting
+the sum into tree and exceptional vertices. Use the lower bound for
+$|p_eQ_j|$ to divide. Bounded entries give the global pointwise bound.
+On a tree vertex replace $(A_v,B_v,C_v)$ by $(Q_i,p_e,Q_j)$ in the
+defect polynomial. Each replacement costs $O(\varepsilon)$ since
+all factors are bounded. The resulting value $-p_eQ_jR_e(Q,z)$
+is itself $O(\varepsilon)$ by the a priori residual estimate.
+\end{proof}
+
+\subsection{Changing the pairing cancels the first-order defect}
+
+\nodeid{R.pair}
+\begin{lemma}[Two-site inverse and sign of the excess coupling]\label{bp:R.pair}\uses{R.reduce,R.vertex,R.entries,T.identity,F.matrix}
+Assume $\cG\in\Omega(z)$ and $v\in\bG_i^{\rm tr}$. Put $d_e=Q_iQ_j-p_e^2$.
+Then $|\det D_v|\asymp |d_e|\asymp 1$ and
+\[
+ D_v^{-1}=\begin{pmatrix}a_v&1+\delta_v\\1+\delta_v&b_v\end{pmatrix},
+ \quad
+ \delta_v=\frac{\zeta_{vv_e}}{\det D_v}=O(\varepsilon),
+ \quad
+ \begin{aligned}
+ a_v&=Q_j/d_e+O(\varepsilon)=m_{\bar e}^{-1}+O(\varepsilon_*),\\
+ b_v&=Q_i/d_e+O(\varepsilon)=m_e^{-1}+O(\varepsilon_*).
+ \end{aligned}
+\]
+In particular, $\|D_v\|_2+\|D_v^{-1}\|_2\lesssim1$.
+\end{lemma}
+\begin{proof}
+The deterministic reference block satisfies
+\[
+ D^0=\begin{pmatrix}m_i&-m_i m_e\\-m_i m_e&m_j\end{pmatrix},
+ \qquad
+ (D^0)^{-1}=\begin{pmatrix}m_{\bar e}^{-1}&1\\1&m_e^{-1}\end{pmatrix}.
+\]
+Multiply the two matrices using $m_i m_e=m_j m_{\bar e}$,
+$m_i^{-1}=m_{\bar e}^{-1}-m_e$ and $m_j^{-1}=m_e^{-1}-m_{\bar e}$.
+Their entries are uniformly bounded, so $|\det D^0|$ is bounded
+above and below. The matrix with entries $Q_i,p_e,Q_j$ differs
+from $D^0$ by $O(\varepsilon_*)$, and $D_v$ differs from this
+empirical matrix by $O(\varepsilon)$. The determinant is Lipschitz
+on bounded two-by-two matrices by its product formula. The adjugate
+formula gives $a_v=C_v/\det D_v$, $b_v=A_v/\det D_v$ and the claimed
+approximations. Finally
+$-B_v/\det D_v-1=(B_v^2-B_v-A_v C_v)/\det D_v$.
+\end{proof}
+
+\nodeid{R.sample}
+\begin{definition}[Separated sample]\label{bp:R.sample}\uses{R.data,S.single,P.scales}
+Let $V$ be a subset of $\bG_i$ of size $1\le\mu\le N$.
+Enumerate it as $(v_\alpha)_{\alpha=1}^{\mu}$ and put
+$w_\alpha=(v_\alpha)_e$, $U_\alpha=\{v_\alpha,w_\alpha\}$,
+$U=\bigcup_\alpha U_\alpha$. All pairs are disjoint.
+Call $V$ separated if $V\subseteq\bG_i^{\rm tr}$ and
+\[
+ \|W\|_2\le\varphi,\qquad
+ W=G_{UU}-\bigoplus_{\alpha=1}^{\mu}D_{v_\alpha}.
+\]
+The direct sum uses these pairs as coordinate blocks.
+Separation is invariant under changing the enumeration.
+\end{definition}
+
+\nodeid{R.split}
+\begin{lemma}[Decomposition after rematching]\label{bp:R.split}\uses{R.pair,R.sample,S.woodbury,P.bounds}
+Assume $\cG\in\Omega(z)$ and $V$ is separated.
+For any $\sigma\in\operatorname{Sym}(\mu)$ put
+$J_\alpha=\{v_\alpha,w_{\sigma(\alpha)}\}$ in this order.
+Then
+\[
+ (G^\sigma_{UU})^{-1}=M^\sigma+E_\delta+E_1,
+ \quad M^\sigma=\bigoplus_{\alpha=1}^{\mu}
+    \begin{pmatrix}a_{v_\alpha}&1\\1&b_{v_{\sigma(\alpha)}}\end{pmatrix},
+ \quad E_\delta=\sum_\alpha\delta_{v_\alpha}\Delta_{v_\alpha w_\alpha}\big|_{U\times U}.
+\]
+The direct sum for $M^\sigma$ uses the new blocks $J_\alpha$.
+Here $E_1$ is independent of $\sigma$, and
+\[
+ \|(M^\sigma)^{-1}\|_2\lesssim1,\qquad
+ \|E_\delta\|_2\lesssim\varepsilon,\qquad
+ \|E_1\|_2\lesssim\varphi .
+\]
+\end{lemma}
+\begin{proof}
+Put $D=\bigoplus_\alpha D_{v_\alpha}$. Its inverse norm is the maximum
+of the individual inverse norms, with no factor $\mu$.
+Since $\|D^{-1}W\|_2\le1/2$ for large $N$, the inverse of $D+W$
+has norm at most $2\|D^{-1}\|_2$. Thus
+$E_1=(D+W)^{-1}-D^{-1}=-D^{-1}W(D+W)^{-1}$ has the asserted bound.
+Subtract the old unit couplings from $D^{-1}+E_1$ and add the new
+ones using the switching identity. This gives the stated matrix,
+leaving the $\delta$ terms on the original pairs. Their direct sum
+has norm $\max_\alpha |\delta_{v_\alpha}|$.
+Each new diagonal block of $M^\sigma$ differs from $(D^0)^{-1}$
+by $O(\varepsilon_*)$, since both original edges have the same
+type. Invert by the same perturbation bound and take a maximum.
+\end{proof}
+
+\nodeid{R.cancel}
+\begin{lemma}[Defect on a rematched pair]\label{bp:R.cancel}\uses{R.split,R.data,P.bounds}
+Under the hypotheses of Lemma~\ref{bp:R.split}, a constant $K\ge1$
+independent of $N,\mu,z,\sigma$ satisfies
+\[
+ |\zeta^\sigma_{v_\alpha w_{\sigma(\alpha)}}|
+ \le K\big(\varepsilon\mathbf 1_{\{\sigma(\alpha)=\alpha\}}
+              +\varepsilon^2+\varphi\big).
+\]
+In particular the mean over the new pairs is bounded by
+$K(\varepsilon |\operatorname{Fix}(\sigma)|/\mu+\varepsilon^2+\varphi)$.
+\end{lemma}
+\begin{proof}
+Write $X=(M^\sigma)^{-1}$, $E=E_\delta+E_1$ and $Y=G^\sigma_{UU}$.
+Since $\|XE\|_2\le1/2$, $\|Y\|_2\le2\|X\|_2$. Substitute
+$Y=X-XEY$ into itself once to obtain the exact expansion
+\[
+ Y=X-XE_\delta X+Z,\qquad
+ Z=-XE_1X+XEXEY,\qquad
+ \|Z\|_2\lesssim\varphi+(\varepsilon+\varphi)^2
+                 \lesssim\varphi+\varepsilon^2 .
+\]
+For $J=J_\alpha$, block diagonality gives
+$(XE_\delta X)_{JJ}=X_{JJ}(E_\delta)_{JJ}X_{JJ}$.
+The original pair containing $v_\alpha$ contributes to this restriction
+only if $w_{\sigma(\alpha)}=w_\alpha$. Thus the restriction is zero
+for a moved index and $O(\varepsilon)$ otherwise.
+
+For a symmetric two-by-two matrix $B$ write
+$F(B)=B_{12}^2-B_{12}-B_{11}B_{22}$. If $B$ is invertible,
+$F(B)=\det(B)((B^{-1})_{12}-1)$, so $F(X_{JJ})=0$.
+For two such symmetric matrices of norms at most $b$ the polynomial
+difference is bounded by $(4b+1)$ times their norm difference, by
+subtracting the products one factor at a time. Apply this to
+$Y_{JJ}$ and $X_{JJ}$ and then average the pointwise estimate.
+\end{proof}
+
+\subsection{Sampling, detection and transfer}
+
+\nodeid{R.ward}
+\begin{lemma}[Ward bound for a full lift]\label{bp:R.ward}\uses{R.vertex,F.matrix,F.empirical}
+On $\Omega(z)$,
+\[
+ \frac1{N^2}\sum_{x,y\in\bG}|G_{xy}|^2
+ =\frac1{N\eta}\sum_{k\in\bH}\Im Q_k
+ \lesssim\frac{s+\varepsilon_*}{N\eta}.
+\]
+\end{lemma}
+\begin{proof}
+Sum the row Ward identity, partition the diagonal by fibre, and use
+$\Im Q_k\le s+|Q_k-m_k|$. The number of types is fixed.
+\end{proof}
+
+\nodeid{R.cross}
+\begin{lemma}[Interaction of two sampled pairs]\label{bp:R.cross}\uses{R.sample,R.ward,P.scales}
+Conditionally on a fixed $\cG\in\Omega(z)$, choose $V$ uniformly among
+the $\mu$-subsets of $\bG_i$, where $1\le\mu\le L^{\fa}$.
+Then
+\[
+ \mathbb E_{\cG}\|W\|_{\rm HS}^2
+ \lesssim \mu^2\frac{s+\varepsilon_*}{N\eta}
+ \le \frac{\varphi^2}{L^2},\qquad
+ \mathbb P_{\cG}(\|W\|_2>\varphi)\lesssim L^{-2}.
+\]
+\end{lemma}
+\begin{proof}
+The Hilbert--Schmidt norm is independent of the enumeration.
+For the expectation only, order the sample uniformly at random.
+For $\alpha\ne\gamma$ the ordered pair $(v_\alpha,v_\gamma)$
+is uniform on the $N(N-1)$ ordered pairs of distinct initial vertices.
+If each of $f,g$ is either the identity or $v\mapsto v_e$, then
+\[
+ \mathbb E_{\cG}|G_{f(v_\alpha),g(v_\gamma)}|^2
+ =\frac{\sum_{u,v\in\bG_i,\,u\ne v}|G_{f(u),g(v)}|^2}{N(N-1)}
+ \le \frac{2}{N^2}\sum_{x,y\in\bG}|G_{xy}|^2.
+\]
+Both maps are injective. Sum over the four choices and
+$\mu(\mu-1)$ ordered pairs of indices, use Lemma~\ref{bp:R.ward},
+then use $\varphi^2=L^{2\fa+2}(s+\varepsilon_*+\varepsilon)/(N\eta)$.
+Markov's inequality and $\|W\|_2\le\|W\|_{\rm HS}$ give the probability bound.
+\end{proof}
+
+\nodeid{R.bad}
+\begin{definition}[Violation and detection events]\label{bp:R.bad}\uses{R.sample,P.events}
+Take $\mu=\lceil L^6\rceil$ and define
+\[
+ J_e=\{\cG\in\Omega(z):\langle|\zeta|\rangle_i>4t\},
+ \qquad
+ C_e(\cG)=\Big\{V\text{ separated}:
+     \frac1\mu\sum_{v\in V}|\zeta_{vv_e}|>2t\Big\}.
+\]
+The same initial subset $V$ in a rematched lift is tested using its
+new neighbours, entries and tree neighbourhoods.
+\end{definition}
+
+\nodeid{R.detect}
+\begin{lemma}[Detection on every violating lift]\label{bp:R.detect}\uses{R.bad,R.reduce,R.cross,R.entries,S.variance,P.bounds}
+For all sufficiently large $N$ and each $\cG\in J_e$,
+$\mathbb P_{\cG}(V\in C_e(\cG))\ge1/2$ under uniform subset sampling.
+\end{lemma}
+\begin{proof}
+The probability of hitting a non-tree vertex is at most
+$\mu N^{\fc-1}=o(1)$. The probability of a large interaction is
+$O(L^{-2})$ since $\mu\le L^{\fa}$. For the remaining test, set
+$X_v=|\zeta_{vv_e}|\mathbf 1_{\{v\in\bG_i^{\rm tr}\}}$
+and $a=\langle X\rangle_i$. The loss from truncation is at most
+$C N^{\fc-1}\le C\varepsilon^2=o(t)$, hence $a>3t$.
+Also $0\le X_v\le C\varepsilon$, so the population variance is
+at most $\langle X^2\rangle_i\le C\varepsilon a$.
+The sample mean $\widehat X$ has mean $a$ and variance at most
+$C\varepsilon a/\mu$. Since $a-2t>a/3$, Chebyshev gives
+\[
+ \mathbb P_{\cG}(\widehat X\le2t)
+ \le\frac{9C\varepsilon}{\mu a}
+ \le\frac{3C L^3}{\mu}=O(L^{-3}).
+\]
+The untruncated sample mean is at least $\widehat X$.
+The sum of the three failure bounds is below $1/2$ eventually.
+\end{proof}
+
+\nodeid{R.rare}
+\begin{lemma}[Rarity on every detected sample]\label{bp:R.rare}\uses{R.bad,R.cancel,S.fixed,P.bounds}
+For each fixed $q>0$, uniformly over $\cG\in J_e$ and
+$V\in C_e(\cG)$, a uniform permutation satisfies
+\[
+ \mathbb P_\sigma\big(\cG^\sigma\in J_e,\ V\in C_e(\cG^\sigma)\big)
+ \lesssim_q N^{-q}.
+\]
+\end{lemma}
+\begin{proof}
+For large $N$, $K(\varepsilon^2+\varphi)\le t$ by the scale bounds.
+If the new sample passes the mean test, Lemma~\ref{bp:R.cancel}
+implies $|\operatorname{Fix}(\sigma)|>\mu/(K L^3)$.
+The integer $k=\lfloor\mu/(K L^3)\rfloor$ belongs to $[1,\mu]$
+and is at least $L^3/(2K)$ eventually. The probability of at least
+$k$ fixed points is at most $1/k!\lesssim_q N^{-q}$.
+This argument does not need any estimates on the new lift.
+\end{proof}
+
+\nodeid{R.improve}
+\begin{proposition}[Improvement of the Dyson residual]\label{bp:R.improve}\uses{R.detect,R.rare,R.reduce,S.single,S.uniform,S.transfer,P.bounds}
+There is a constant $C_R$ such that for each fixed $q>0$, for
+sufficiently large $N$ and each fixed admissible $z$ with
+$|z|\le2d_{\max}$, the uniform law on all labelled lifts satisfies
+\[
+ \mathbb P\big(\Omega(z)\cap
+       \{|R(Q,z)|_\infty>C_R\varepsilon(z)/L^3\}\big)
+ \lesssim_q N^{-q}.
+\]
+\end{proposition}
+\begin{proof}
+For a fixed $e$, the erased information specifies the initial subset.
+Every compatible completion produces it with probability
+$\binom N\mu^{-1}$. Thus the uniform rematching law is the conditional
+law of a completion. Use the transfer lemma with detection probability
+$1/2$ and the preceding rarity estimate to get
+$\mathbb P(J_e)\lesssim_q N^{-q}$.
+If the lift is in $\Omega(z)$ and in none of the $J_e$, then
+$|R_e(Q,z)|\le C(4t+\varepsilon^2)\le5Ct$ simultaneously for all
+$e$ by Lemma~\ref{bp:R.reduce}. Take $C_R=5C$ and sum the failure
+probabilities over the fixed finite set of directed base edges.
+\end{proof}
+
+\clearpage
+% ===== BOUNDARY =====
+\section{Boundary reduction and the effect of a permutation}
+
+Fix $x,y$ in the lift. The objective is to express the error at this pair
+as a sum with coefficients determined before any pairing is changed.
+We first specify the interior on which these coefficients live. Throughout
+this section $L=\log N$, $|z|\le 2d_{\max}$, $r\ge8$ and
+$1\le\ell\le r/4$. A ball means the induced graph on its vertex set.
+For an induced graph $U$ abbreviate $P_U(q,z)$ to $P_U(q)$ and put
+\[
+ P_U(q)=G(\Ext(U,q),z),\qquad
+ P=P_{\cT}(Q),\qquad P^+=P_{\cT^+}(Q).
+\]
+We distinguish the matrix $P$ with the original weights from a local
+matrix evaluated at the weights of a different lift. In estimates for
+effective interactions it is the original $P$ that is fixed.
+
+\subsection{A reproducible choice of the interior}
+
+\nodeid{B.core}
+\begin{definition}[Core, collar and ordered boundary slots]\label{bp:B.core}\uses{F.model,F.geometry,P.scales,T.extension}
+Fix total orders on lift labels and directed base types. In a lift
+$\cG\in\bar\Omega$ choose shortest paths, cycle starting points and
+orientations using these orders to break ties. The following rule specifies
+a vertex set $\mathbb S$.
+\begin{itemize}
+\item If $\operatorname{dist}(x,y)\le8r$, include a shortest $x$--$y$
+path. If $\cB_{10r}(x,\cG)$ contains a cycle, include the entire cycle
+and a shortest path from $x$ to it.
+\item Otherwise, for each $u\in\{x,y\}$ include $u$. If
+$\cB_{2r}(u,\cG)$ contains a cycle, include that cycle and a shortest
+path from $u$ to it. This case includes infinite distance.
+\end{itemize}
+Write $\cS=\cG[\mathbb S]$, $\cT=\cB_\ell(\mathbb S,\cG)$ and
+$\cT^+=\cB_{\ell+1}(\mathbb S,\cG)$. Denote their last two vertex
+sets by $\mathbb T,\mathbb T^+$. A slot is a pair $(l,e)$ with
+$l\in\mathbb T$ and $e$ a missing outgoing type at $l$ in $\cT$.
+Enumerate slots lexicographically as $(l_\alpha,e_\alpha)$,
+$1\le\alpha\le\mu$, and denote the actual outside neighbours by
+$a_\alpha$. Repetition of the vertex $l_\alpha$ is allowed.
+\end{definition}
+
+\nodeid{B.code}
+\begin{lemma}[Coding by prescribed walks]\label{bp:B.code}\uses{B.core,F.reveal,F.excess,S.collar}
+Fix $x,y$. The number of possible codes is bounded by
+\[
+ \left(\sum_{j=0}^{50r}d_{\max}^j\right)^2=N^{O(1)}.
+\]
+Each code consists of two base walks starting at $\pi(x),\pi(y)$, of
+length at most $50r$ each. Append the two trivial walks required by
+the sampling protocol. Lifting from $x,y$ and taking the union of
+visited vertices defines a set on every lift. A deterministically chosen
+code realizes the set in Definition~\ref{bp:B.core} on each
+$\cG\in\bar\Omega$. Under the rematching of
+\ref{bp:S.collar}, evaluation of a fixed code gives the same set,
+induced collar $\cT$, and ordered list of slots.
+\end{lemma}
+\begin{proof}
+By \ref{bp:F.excess}, a ball of radius $s$ with one cycle has
+cycle length at most $2s+1$. In the near case walk
+from $x$ to $y$, return along the same path, then walk to and around
+the cycle if present. The length is at most
+$16r+10r+20r+1\le50r$. Use the length-zero walk at $y$. In the far
+case each walk has length at most $2r+4r+1$. Project to the base.
+Unique lifting recovers all visited vertices, and the stated count
+follows by bounding the choices for every step.
+For a prescribed code the walked edges stay inside $\cT$. The first
+step leaving the unchanged interior requires at least $\ell+1$ steps
+from $\mathbb S$, as every exiting slot has its tail at distance
+$\ell$. This is the invariance in \ref{bp:S.collar}. Whether the code
+is the one chosen by the shortest-path rule can change. That test
+belongs to the event whose probability is estimated.
+\end{proof}
+
+\nodeid{B.geometry}
+\begin{lemma}[Ambient balls with only trees outside the collar]\label{bp:B.geometry}\uses{B.core,B.code,F.geometry,F.excess,P.scales,P.size}
+Each component of $\cT^+$ is contained in a connected ball $\cK$
+of diameter at most $24r$ having at most one cycle. For that component,
+$\cK$ contains the full radius-$r$ ball in $\cG$ about each of its
+vertices. Both the associated component of $\cT$ and that of $\cT^+$
+contain any cycle of $\cK$. Removing either component from its ambient
+ball leaves trees, each attached to it by exactly one edge.
+In the far case the two components of $\cT^+$ have mutual distance
+greater than $2r+1$. Moreover
+\[
+ \mathbb T^+=\mathbb T\sqcup\mathbb A,\qquad
+ \mathbb A=\{a_\alpha:1\le\alpha\le\mu\},\qquad
+ |\mathbb A|=\mu,\qquad
+ |\mathbb T|+\mu\lesssim r(d_{\max}-1)^{\ell+1}.
+\]
+The number $\mu$ is positive. No two vertices in $\mathbb A$ are adjacent. Each has exactly one
+neighbour in $\mathbb T$.
+\end{lemma}
+\begin{proof}
+In the near case choose the radius of $\cK$ about $x$ to be $10r$
+if its $10r$-ball is a tree, and $12r$ otherwise. The core is then
+contained in the $8r$-ball or the $10r$-ball, respectively. In the
+far case use a separate ball about each $u$, of radius $2r$ if its
+$2r$-ball is a tree and $4r$ otherwise. The corresponding core lies
+within distance $0$ or $2r$ of $u$, respectively. The margin in all
+cases is at least $2r\ge\ell+1+r$. In the far case the two enlarged
+collars are separated by at least
+$8r+1-2(2r+\ell+1)>2r+1$. No disjointness of the ambient balls is
+required.
+
+All ambient radii are at most $\fR$. If enlarged because of a cycle,
+the enlarged ball has that same unique cycle. Each interior under
+consideration is connected and contains the cycle whenever one exists.
+An exterior cycle, or two attaching edges from one exterior component,
+would produce another cycle, the latter by joining the two edges by
+paths inside and outside. Connectivity supplies at least one attaching
+edge. This also rules out a repeated exterior neighbour or an edge
+between two exterior neighbours. Finally a core has $O(r)$ vertices
+by the cycle bound and the path construction. Counting distance layers
+from each of these vertices gives the asserted estimate. A nonempty
+component of $\cT$ has at most as many edges as vertices. Its average
+degree is at most two, so the minimum lift degree of three gives an
+exiting edge.
+\end{proof}
+
+\nodeid{B.propagation}
+\begin{lemma}[Propagation from the slots]\label{bp:B.propagation}\uses{B.geometry,T.perturb,P.bounds}
+Suppose $|q-m|_\infty,|q'-m|_\infty\le\varepsilon_*$.
+For $P(q)=P_{\cT}(q)$ we have
+\begin{gather*}
+ \max_\alpha\big(|P(q)_{xl_\alpha}|+|P(q)_{yl_\alpha}|\big)
+ \lesssim\beta^\ell,\qquad
+ \sup_{u\in\mathbb T}\sum_{\alpha=1}^\mu |P(q)_{ul_\alpha}|^2
+ \lesssim 1,\\
+ \max_{u,v\in\mathbb T}|P(q')_{uv}-P(q)_{uv}|
+ \lesssim |q'-q|_\infty.
+\end{gather*}
+\end{lemma}
+\begin{proof}
+A shortest path in $\cK$ between vertices of an interior cannot use
+a singly attached exterior tree. Thus every component diameter is
+at most $24r$, and $(1+24r)\varepsilon_*=o(1)$ permits the weighted
+extension estimates. Every slot tail lies at distance $\ell$ from
+$\mathbb S$, so decay gives the first estimate, with zero between
+different components. The inner boundary estimate gives the second
+since a vertex indexes at most $d_{\max}$ slots. The inverse
+difference identity gives
+\[
+ P(q')_{uv}-P(q)_{uv}
+ =\sum_\alpha P(q)_{ul_\alpha}(q'_{e_\alpha}-q_{e_\alpha})
+                       P(q')_{l_\alpha v}.
+\]
+Apply Cauchy--Schwarz to the two slot rows.
+\end{proof}
+
+\nodeid{B.compare}
+\begin{lemma}[Comparison with the models in the good event]\label{bp:B.compare}\uses{B.geometry,P.events,P.bounds,T.collar,T.localization}
+Let $\cG\in\Omega(z)$, $\rho=|R(Q,z)|_\infty$, and
+$V\in\{\cT,\cT^+\}$. For all $u,v$ in $V$,
+\[
+ \left|P_V(Q)_{uv}-
+ P_{\cB_r(\{u,v\},\cG)}(Q)_{uv}\right|
+ \lesssim r\rho+\beta^{2r},\qquad
+ |G_{uv}-P_V(Q)_{uv}|\lesssim\varepsilon+r\rho+\beta^{2r}.
+\]
+In particular, under $\rho\le C_R\varepsilon/L^3$ the second
+bound is $O(\varepsilon)$, and the first is $o(\varepsilon/L)$.
+Here and below $C_R$ is fixed independently of $N$.
+\end{lemma}
+\begin{proof}
+For $u,v$ in one component, insert the entry $P_{\cK}(Q)_{uv}$.
+The comparison with the component costs $O(r\rho)$ by
+\ref{bp:T.collar}. The radius-$r$ ball about the pair computed
+in $\cK$ equals the one computed in $\cG$, since all shortest paths
+of length at most $r$ from either endpoint are contained in $\cK$.
+Apply \ref{bp:T.localization} there. For two separate components
+the two local entries are both zero by the separation bound. The
+definition of $\Omega$ supplies the remaining error. Use $r=O(L)$
+and $\varepsilon\ge L^{3\fa}\beta^r$ for the final comparison.
+\end{proof}
+
+\subsection{Exterior data and exact boundary equations}
+
+\nodeid{B.data}
+\begin{definition}[Sampled pairs and boundary matrices]\label{bp:B.data}\uses{B.geometry,F.matrix,S.collar,T.extension}
+Set $(v_{\alpha,0},w_{\alpha,0})=(l_\alpha,a_\alpha)$. For every
+slot take $k_\alpha$ additional oriented edges
+$(v_{\alpha,s},w_{\alpha,s})$ of type $e_\alpha$, $1\le s\le k_\alpha$,
+whose endpoints are all distinct and disjoint from $\mathbb T^+$.
+For $s>0$ write
+\[
+ \mathbb U_{\alpha,s}=\{v_{\alpha,s},w_{\alpha,s}\},\qquad
+ \mathbb F=\mathbb T^+\sqcup\bigsqcup_{\alpha,s>0}\mathbb U_{\alpha,s},
+ \qquad \mathbb F_{\rm ext}=\mathbb F\setminus\mathbb T .
+\]
+For each $\sigma_\alpha\in\operatorname{Sym}(\{0,\ldots,k_\alpha\})$,
+connect $v_{\alpha,s}$ to $w_{\alpha,\sigma_\alpha(s)}$. Define
+\[
+ a_\alpha^\sigma=w_{\alpha,\sigma_\alpha(0)},\qquad
+ \mathsf F_\sigma=\{\alpha:\sigma_\alpha(0)=0\},\qquad
+ \mathbb A^\sigma=\{a_\alpha^\sigma:1\le\alpha\le\mu\}.
+\]
+Every matrix restricted to $\mathbb A^\sigma$ is indexed in slot
+order. With $(\mathbb T)$ denoting deletion before inversion, put
+\[
+ H^\sigma_{\alpha\gamma}
+ =G^{\sigma,(\mathbb T)}_{a_\alpha^\sigma a_\gamma^\sigma},
+ \qquad H=H^{\mathrm{id}},\qquad
+ D_Q=\operatorname{diag}(Q_{e_\alpha}).
+\]
+For an original sampled edge $(v,w)$ put
+$h_{vw}=G_{ww}-G_{vw}^2/G_{vv}$. Define $h_\alpha^\sigma$ to be
+$H_{\alpha\alpha}$ for $\alpha\in\mathsf F_\sigma$ and
+$h_{v_{\alpha,s}w_{\alpha,s}}$ for $s=\sigma_\alpha(0)>0$ otherwise.
+Only $H^\sigma$ in these definitions requires inversion on the new lift.
+\end{definition}
+
+\nodeid{B.identity}
+\begin{lemma}[Exact equation on the original interior]\label{bp:B.identity}\uses{B.data,T.extension,F.matrix}
+Let $J$ be the $\mathbb T$-by-slot matrix with
+$J_{u\alpha}=\mathbf 1_{\{u=l_\alpha\}}$. Whenever $P$ is defined,
+let $\mathbf p_u=J^{\mathsf T}P_{\cdot u}$,
+$\mathbf g_v^\sigma=J^{\mathsf T}G^\sigma_{\mathbb T v}$, and
+$D^\sigma=H^\sigma-D_Q$. For any $u,v\in\mathbb T$,
+\[
+ G^\sigma_{uv}-P_{uv}
+   =\mathbf p_u^{\mathsf T}D^\sigma\mathbf g_v^\sigma,\qquad
+ \mathbf g_v^\sigma=\mathbf p_v+
+ (J^{\mathsf T}PJ)D^\sigma\mathbf g_v^\sigma.
+\]
+\end{lemma}
+\begin{proof}
+The exterior part of the column equation for $v$ gives
+$G^\sigma_{a_\alpha^\sigma v}
+=-\sum_\gamma H^\sigma_{\alpha\gamma}G^\sigma_{l_\gamma v}$.
+Substitution into the interior rows gives
+\[
+ (A_{\mathbb T\mathbb T}-zI-JH^\sigma J^{\mathsf T})
+      G^\sigma_{\mathbb T v}=\mathbf e_v .
+\]
+Replace the left matrix by $P^{-1}-JD^\sigma J^{\mathsf T}$ and
+multiply by $P$. Extracting a row or applying $J^{\mathsf T}$
+gives the two identities. Symmetry uses the ordinary transpose, even
+for complex $z$. Multiple slots at the same vertex are summed by $J$.
+\end{proof}
+
+\nodeid{B.donor}
+\begin{lemma}[Data from one donor edge]\label{bp:B.donor}\uses{B.data,R.vertex,R.entries,R.reduce,R.pair,F.empirical}
+Let $\cG\in\Omega(z)$, let $(v,w)$ have type $e=(i,j)$ and assume
+$\cB_{r+1}(v,\cG)$ is a tree. With
+$\delta_{vw}=\zeta_{vw}/(G_{vv}G_{ww}-G_{vw}^2)$ one has
+\[
+ (G_{\{v,w\},\{v,w\}})^{-1}
+ =\begin{pmatrix}h_{wv}^{-1}&1+\delta_{vw}\\
+                   1+\delta_{vw}&h_{vw}^{-1}\end{pmatrix},
+ \qquad
+ |h_{vw}-Q_e|+|h_{wv}-Q_{\bar e}|+|\delta_{vw}|\lesssim\varepsilon.
+\]
+Both effective weights and their reciprocals are bounded.
+\end{lemma}
+\begin{proof}
+The two-by-two determinant is bounded away from zero by
+\ref{bp:R.pair}. It equals $-G_{vw}-\zeta_{vw}$, which proves the
+inverse formula. Also
+\[
+ G_{vv}(h_{vw}-Q_e)
+ =-\zeta_{vw}-(G_{vw}-p_e)-Q_e(G_{vv}-Q_i).
+\]
+Each term is $O(\varepsilon)$ by the entry and defect estimates.
+Use $|G_{vv}|,|G_{ww}|\gtrsim1$ and repeat with $v,w$ exchanged,
+using the same three entry estimates for the original pair. No tree
+assumption on $\cB_{r+1}(w,\cG)$ is needed.
+\end{proof}
+
+\subsection{Inverting on the exterior}
+
+We use $O_2(t)$ for a matrix of Euclidean operator norm at most $Ct$.
+For a matrix $U$ let $\|U\|_{\max}$ denote its largest entry modulus
+and let $\|U\|_{\rm row},\|U\|_{\rm col}$ be its largest absolute
+row and column sums. All estimates on a zero-dimensional block are
+interpreted as zero.
+
+\nodeid{B.inverse}
+\begin{lemma}[Two inverse estimates]\label{bp:B.inverse}\uses{F.matrix}
+If $A^{-1}$ exists, $\|A^{-1}\|_2\le C$ and
+$C\|E\|_2\le 1/2$, then
+\[
+ (A+E)^{-1}
+ =A^{-1}-A^{-1}EA^{-1}+W,\quad \|W\|_2\le 2C^3\|E\|_2^2,
+ \quad \|(A+E)^{-1}\|_2\le2C .
+\]
+If instead $A,E$ are symmetric of size $n$,
+$\|A^{-1}\|_{\rm row}\le C$ and $Cn\|E\|_{\max}\le1/2$, then
+\[
+ \|(A+E)^{-1}\|_{\rm row}\le2C,\qquad
+ \|(A+E)^{-1}-A^{-1}\|_{\max}\le2C^2\|E\|_{\max}.
+\]
+\end{lemma}
+\begin{proof}
+In the indicated induced norm the matrix $I+A^{-1}E$ is bounded
+below by $1/2$ on unit vectors and hence has inverse norm at most
+$2$. For the first conclusion iterate the inverse difference identity
+twice, leaving the remainder
+$A^{-1}EA^{-1}E(A+E)^{-1}$. For the second, apply the identity once
+and use
+$\|UEV\|_{\max}\le\|U\|_{\rm row}\|E\|_{\max}\|V\|_{\rm col}$
+with $U=(A+E)^{-1}$ and $V=A^{-1}$. Transpose symmetry gives the
+column bound.
+\end{proof}
+
+\nodeid{B.original}
+\begin{lemma}[Original effective energy]\label{bp:B.original}\uses{B.data,B.inverse,B.compare,T.nonzero,P.bounds,P.size,F.delete}
+Assume $\cG\in\Omega(z)$ and $|R(Q,z)|_\infty\le C_R\varepsilon/L^3$.
+Then, with $Z=G_{\mathbb T^+\mathbb T^+}$,
+\[
+ \|Z^{-1}\|_2\lesssim1,\qquad
+ \|H^{-1}-D_Q^{-1}\|_{\max}+\|H-D_Q\|_{\max}\lesssim\varepsilon .
+\]
+\end{lemma}
+\begin{proof}
+The matrix $(P^+)^{-1}$ has bounded absolute row and column sums
+by the degree bound, bounded $|z|$ and bounded $Q$. The entrywise
+estimate $\|Z-P^+\|_{\max}\lesssim\varepsilon$ uses the improved
+residual in \ref{bp:B.compare}. Since
+$|\mathbb T^+|\varepsilon=o(1)$, the second inverse estimate gives
+$\|Z^{-1}-(P^+)^{-1}\|_{\max}\lesssim\varepsilon$ and a uniform row
+bound for $Z^{-1}$. Symmetry and
+$\|U\|_2^2\le\|U\|_{\rm row}\|U\|_{\rm col}$ give the operator bound.
+
+Deleting $\mathbb T$ before taking the resolvent gives
+$H=Z_{\mathbb A\mathbb A}-
+ Z_{\mathbb A\mathbb T}(Z_{\mathbb T\mathbb T})^{-1}
+ Z_{\mathbb T\mathbb A}$ by block inversion. Thus
+$H^{-1}=(Z^{-1})_{\mathbb A\mathbb A}$. By the single attachment
+of each $a_\alpha$ the corresponding block of $(P^+)^{-1}$ is
+diagonal, with entries
+\[
+ -z-\sum_{f:\ e_\alpha\rightsquigarrow f}Q_f
+ = Q_{e_\alpha}^{-1}+R_{e_\alpha}(Q,z).
+\]
+This proves the first entry estimate. Apply the second part of
+\ref{bp:B.inverse} to $A=D_Q^{-1}$ and $E=H^{-1}-D_Q^{-1}$,
+using $\mu\varepsilon=o(1)$, to obtain the other one.
+\end{proof}
+
+\nodeid{B.separated}
+\begin{definition}[Separation assumptions]\label{bp:B.separated}\uses{B.data,P.events,P.bounds}
+The starting lift lies in $\Omega(z)$ and has
+$|R(Q,z)|_\infty\le C_R\varepsilon/L^3$. The pairs in
+\ref{bp:B.data} have tree balls $\cB_{r+1}(v_{\alpha,s},\cG)$
+for $s>0$ and satisfy
+\[
+ \left\|G_{\mathbb F\mathbb F}
+   -\left(Z\oplus\bigoplus_{\alpha,s>0}
+                G_{\mathbb U_{\alpha,s}\mathbb U_{\alpha,s}}\right)
+ \right\|_2\le\varphi,\qquad Z=G_{\mathbb T^+\mathbb T^+}.
+\]
+These conditions refer solely to the original graph and sample.
+\end{definition}
+
+\nodeid{B.split}
+\begin{lemma}[Decomposition on the exterior]\label{bp:B.split}\uses{B.separated,B.original,B.inverse,B.donor,S.woodbury,T.nonzero,B.geometry,F.delete}
+Under \ref{bp:B.separated} the inverse exterior block
+$K^\sigma=(G^{\sigma,(\mathbb T)}_{\mathbb F_{\rm ext},\mathbb F_{\rm ext}})^{-1}$
+admits the decomposition
+\[
+ K^\sigma=K_0^\sigma+E+O_2(\varphi).
+\]
+The matrix $K_0^\sigma$ has a $D_Q^{-1}$ block on $\mathbb A^\sigma$
+and one block
+\[
+ W_{e_\alpha}=\begin{pmatrix}Q_{\bar e_\alpha}^{-1}&1\\
+                                 1&Q_{e_\alpha}^{-1}\end{pmatrix}
+\]
+on each rematched pair
+$(v_{\alpha,s},w_{\alpha,\sigma_\alpha(s)})$, $s>0$.
+The error $E$ is block diagonal in the \emph{original} indexing.
+It has the block $H^{-1}-D_Q^{-1}$ on $\mathbb A$, and on an
+original donor $(v,w)$ of type $e$ the block
+\[
+ E_{vw}^{\rm pair}=
+ \begin{pmatrix}
+ h_{wv}^{-1}-Q_{\bar e}^{-1}&\delta_{vw}\\
+ \delta_{vw}&h_{vw}^{-1}-Q_e^{-1}
+ \end{pmatrix}.
+\]
+One has $\|(K_0^\sigma)^{-1}\|_2\lesssim1$ and
+$\|E\|_2\lesssim\mu\varepsilon$ uniformly in $\sigma$.
+\end{lemma}
+\begin{proof}
+The inverse of the block diagonal matrix in \ref{bp:B.separated}
+has bounded norm by \ref{bp:B.original} and \ref{bp:B.donor}.
+By \ref{bp:B.inverse}, inverting the full block changes that
+inverse by $O_2(\varphi)$. The switching and deletion identities give
+\[
+ K^\sigma=
+ \left((G_{\mathbb F\mathbb F})^{-1}-\Xi^\sigma_{\mathbb F\mathbb F}
+ \right)_{\mathbb F_{\rm ext},\mathbb F_{\rm ext}}.
+\]
+Indeed the first operation changes the restricted inverse by
+$-\Xi^\sigma$ and the second takes a principal block of the inverse,
+as in the proof for $H^{-1}$. Principal compression cannot increase
+the operator error.
+
+In this block the switching subtracts exactly the unit couplings
+of the old donor pairs and adds the unit couplings of the new pairs
+with $s>0$. Edges with $s=0$ disappear upon deletion of $\mathbb T$.
+Every terminal vertex in a group carries the same reference
+diagonal $Q_e^{-1}$, including the old $a_\alpha$. The remaining
+couplings and diagonal deviations are precisely the stated original
+blocks of $E$. Their direct sum has norm equal to the largest block
+norm, bounded by $C\mu\varepsilon$ for $\mu\ge1$.
+Finally $\det W_e=(1-Q_e Q_{\bar e})/(Q_e Q_{\bar e})$ is bounded
+away from zero by \ref{bp:T.nonzero}. Bounded entries give the inverse
+bound, independent of the number of pairs.
+\end{proof}
+
+\nodeid{B.effective}
+\begin{lemma}[Effective boundary matrix for every permutation]\label{bp:B.effective}\uses{B.split,B.inverse,B.original,B.donor,P.bounds}
+Under \ref{bp:B.separated}, $\|H-D_Q\|_{\max}\lesssim\varepsilon$ and
+uniformly over all permutations,
+\[
+ H^\sigma
+ =\operatorname{diag}(h_\alpha^\sigma)
+ +\big(H_{\alpha\gamma}
+       \mathbf 1_{\{\alpha\ne\gamma,\ \alpha,\gamma\in\mathsf F_\sigma\}}
+      \big)_{\alpha,\gamma}
+ +O_2(\varphi+\mu^2\varepsilon^2).
+\]
+In particular $\|H^\sigma-D_Q\|_2\lesssim\mu\varepsilon$.
+\end{lemma}
+\begin{proof}
+The first bound is \ref{bp:B.original}. Invert the decomposition
+in \ref{bp:B.split} to first order, retaining $E$ in the linear
+term. The term from $O_2(\varphi)$ costs $O_2(\varphi)$ and the
+quadratic remainder costs $O_2((\mu\varepsilon+\varphi)^2)$.
+Since $(K_0^\sigma)^{-1}$ is block diagonal with boundary block
+$D_Q$, compression gives
+\[
+ H^\sigma
+ =D_Q-D_Q E_{\mathbb A^\sigma\mathbb A^\sigma}D_Q
+       +O_2(\varphi+\mu^2\varepsilon^2).
+\]
+Let $I=\mathsf F_\sigma$. On $I$ the linear approximation is the
+principal block of $D_Q-D_Q(H^{-1}-D_Q^{-1})D_Q$. This differs
+from $H_{II}$ by $O_2(\mu^2\varepsilon^2)$ by applying the same
+inverse estimate to $H^{-1}$ \emph{before} compression. Each changed
+slot retains just the scalar diagonal deviation
+$(h_\alpha^\sigma)^{-1}-Q_{e_\alpha}^{-1}$, since its old donor
+partner is an initial vertex outside $\mathbb A^\sigma$. The scalar
+inverse estimate gives $h_\alpha^\sigma$ up to $O(\varepsilon^2)$.
+There are no cross terms between these retained blocks of $E$.
+Taking the maximum of their errors proves the expansion. The last
+bound follows from the individual diagonal estimates, the size of
+the retained block and $\varphi\lesssim\varepsilon$.
+\end{proof}
+
+\nodeid{B.leading}
+\begin{proposition}[Leading error with fixed coefficients]\label{bp:B.leading}\uses{B.identity,B.propagation,B.effective,B.inverse,P.bounds}
+Under \ref{bp:B.separated} suppose additionally $\mu^2\le L^{\fa}$.
+For every permutation one has
+\[
+ \begin{aligned}
+ G^\sigma_{xy}-P_{xy}
+    &=I^\sigma+II^\sigma+
+       O(\varphi+\mu^{5/2}\varepsilon^2),\\
+ I^\sigma&=\sum_\alpha P_{xl_\alpha}P_{l_\alpha y}
+                      (h_\alpha^\sigma-Q_{e_\alpha}),\\
+ II^\sigma&=\sum_{\substack{\alpha,\gamma\in\mathsf F_\sigma\\
+                          \alpha\ne\gamma}}
+              P_{xl_\alpha}H_{\alpha\gamma}P_{l_\gamma y}.
+ \end{aligned}
+\]
+The remainder is $o(\varepsilon/L)$. No a priori estimate on
+$\cG^\sigma$ is assumed.
+\end{proposition}
+\begin{proof}
+For $U=J^{\mathsf T}PJ$, the slot row bound gives
+$\|U\|_2\le\|U\|_{\rm HS}\lesssim\sqrt\mu$.
+It also gives $\|\mathbf p_x\|_2+\|\mathbf p_y\|_2\lesssim1$.
+Therefore
+$\|UD^\sigma\|_2\lesssim\mu^{3/2}\varepsilon=o(1)$.
+Solve the second equation of \ref{bp:B.identity} for
+$\mathbf g_y^\sigma=(I-UD^\sigma)^{-1}\mathbf p_y$.
+It follows that $\|\mathbf g_y^\sigma-\mathbf p_y\|_2
+\lesssim\mu^{3/2}\varepsilon$. In the first equation replacing
+$\mathbf g_y^\sigma$ by $\mathbf p_y$ thus costs at most
+$C\mu^{5/2}\varepsilon^2$. Insert \ref{bp:B.effective} between
+the two bounded vectors to obtain the two stated sums. Finally
+$\mu^{5/2}\varepsilon\lesssim L^{5\fa/4-2\fa}=L^{-3\fa/4}$
+and $\varphi\lesssim L^{-5}\varepsilon$.
+\end{proof}
+
+\clearpage
+% ===== GREEN =====
+\section{Improvement of the Green's function approximation}
+
+Fix one admissible $z$ with $|z|\le 2d_{\max}$ and write $L=\log N$.
+The argument uses three finite probability spaces in succession.
+We first average over vertices of a fixed lift. We then sample donors
+on that lift. Finally we fix the entire sample and average over
+permutations. In the third space the original empirical weights and the
+original donor values are constants.
+
+\subsection{The bias of the donor weights}
+
+\nodeid{G.population}
+\begin{definition}[Truncated donor population]\label{bp:G.population}\uses{B.donor,F.empirical,F.geometry,R.data}
+For $e=(i,j)$ put
+\[
+ U_i=\mathbb G_i^{\rm tr},
+ \qquad
+ X_v^e=
+ \begin{cases}
+ h_{vv_e}-Q_e,& v\in U_i,\\
+ 0,& v\notin U_i .
+ \end{cases}
+\]
+Write $\overline X^e=N^{-1}\sum_{v\in\mathbb G_i}X_v^e$ and
+$\overline h_e=|U_i|^{-1}\sum_{v\in U_i}h_{vv_e}$ when $|U_i|>0$.
+On $\bar\Omega$ this denominator is at least $N-N^{\fc}\ge N/2$
+for all sufficiently large $N$. Only values of $h$ on $U_i$ are needed.
+\end{definition}
+
+\nodeid{G.mean}
+\begin{lemma}[Signed average and residual]\label{bp:G.mean}\uses{G.population,R.reduce,R.entries,R.vertex,B.donor,P.bounds}
+On $\Omega(z)$, uniformly in $e=(i,j)$,
+\[
+  \max_{v\in\mathbb G_i}|X_v^e|\lesssim\varepsilon,
+  \qquad
+  \overline h_e-Q_e=-Q_e Q_jR_e(Q,z)+O(\varepsilon^2).
+\]
+Consequently, for each fixed $C_R>0$ there exists $C_0$ such that
+$|R(Q,z)|_\infty\le C_R\varepsilon L^{-3}$ implies
+$|\overline X^e|\le C_0\varepsilon L^{-3}$ for every $e$.
+\end{lemma}
+\begin{proof}
+Use the donor bound for the first assertion. In the notation of
+Definition~\ref{bp:R.data}, the identity $A_vh_{vv_e}=-B_v-\zeta_{vv_e}$
+and the relation $p_e=-Q_iQ_e$ give, on $U_i$,
+\[
+ Q_i X_v^e=-\zeta_{vv_e}-(B_v-p_e)-Q_e(A_v-Q_i)
+                      -(A_v-Q_i)X_v^e.
+\]
+The last product is $O(\varepsilon^2)$ on $U_i$. On its complement
+the left side vanishes and the first three terms on the right are
+bounded. The excluded fraction is at most $N^{\fc-1}\le\varepsilon^2$.
+The two centred terms have zero mean on the entire fibre. Thus
+Lemma~\ref{bp:R.reduce} gives
+\[
+ Q_i\overline X^e=-\langle\zeta\rangle_i+O(\varepsilon^2)
+   =p_eQ_jR_e(Q,z)+O(\varepsilon^2).
+\]
+Divide by $Q_i$, which is bounded away from zero, and use
+$p_e/Q_i=-Q_e$. Since
+$\overline X^e=(|U_i|/N)(\overline h_e-Q_e)$, replacing the
+normalization changes the answer by $O(N^{\fc-1}\varepsilon)$.
+The last assertion follows from $\varepsilon=o(L^{-3})$.
+\end{proof}
+
+\subsection{A bad pair and its detection by sampling}
+
+\nodeid{G.bad}
+\begin{definition}[Bad pair with a prescribed witness]\label{bp:G.bad}\uses{P.events,B.core,B.code,T.extension}
+For any lift $\Gamma$ on which the extension is defined set
+\[
+ P^{[r]}_{xy}(\Gamma,q)
+ =G_{xy}\bigl(\Ext(\cB_r(\{x,y\},\Gamma),q),z\bigr).
+\]
+Fix $C_R>0$. For fixed $x,y$ and a prescribed walk code $\omega$,
+let $J_{xy\omega}$ consist of lifts $\cG\in\Omega(z)$ for which
+\[
+  |R(Q,z)|_\infty\le C_R\varepsilon L^{-3},
+  \qquad
+  |G_{xy}-P^{[r]}_{xy}(\cG,Q)|>\varepsilon L^{-1},
+\]
+and for which $\omega$ realizes the required core for $(x,y)$.
+Use the core rule with any fixed tie breaking. To evaluate the
+sampling procedure on any lift, trace the prescribed walks and
+form their $\ell$-neighbourhood $\cT$ with ordered outward stubs.
+The test that these walks realize the required core is part of
+$J_{xy\omega}$ alone.
+\end{definition}
+
+\nodeid{G.sample}
+\begin{definition}[Samples that detect a bad pair]\label{bp:G.sample}\uses{G.bad,G.mean,S.collar,B.data,P.scales,B.separated}
+Write $J=J_{xy\omega}$. For the $\mu$ ordered stubs take
+\[
+  k=\left\lceil\max\{\mu,L^8\}\right\rceil,\qquad
+  n=\mu k,\qquad M=|\mathbb T^+|+2n.
+\]
+For each unoriented base type draw disjoint labelled groups of the
+prescribed sizes uniformly among edges of that type with both ends
+outside $\mathbb T$. Draw independently across unoriented types,
+orienting each group as prescribed by its stub. Include the original
+boundary edge as slot $0$ for rematching. A sampling failure is
+declared inadmissible. Use the block partition of Definition~\ref{bp:B.separated}
+and call a sample admissible, denoted by $C(\cG)$,
+if all the following tests hold.
+\begin{enumerate}
+\item All donor endpoints are distinct and outside $\mathbb T^+$,
+and each $v_{\alpha,s}$ lies in $U_{t(e_\alpha)}$ for $1\le s\le k$.
+\item The off-block part of $G_{\mathbb F\mathbb F}$ relative to
+$\mathbb T^+$ and the $n$ donor pairs has operator norm at most
+$\varphi$.
+\item Every group satisfies
+\[
+ \left|\frac1k\sum_{s=1}^k
+       (h_{v_{\alpha,s}w_{\alpha,s}}-Q_{e_\alpha})\right|
+       \le (C_0+1)\varepsilon L^{-3},
+\]
+where $C_0$ is from Lemma~\ref{bp:G.mean}.
+\end{enumerate}
+These tests are invariant under ordering the donors inside a group.
+If the first test fails, the remaining tests need not be evaluated.
+\end{definition}
+
+\nodeid{G.draw}
+\begin{lemma}[Comparison with independent draws]\label{bp:G.draw}\uses{G.sample,B.geometry,F.model,P.bounds}
+Fix $\cG\in J$. In an auxiliary experiment draw a uniform initial
+vertex independently for every donor slot in its prescribed fibre
+and take the corresponding lifted edge. Let $D$ require that all
+donors have both ends outside $\mathbb T$ and that the underlying
+unoriented edges are distinct. The sampling law in
+Definition~\ref{bp:G.sample} is the auxiliary law given $D$ after
+forgetting within-group order. Under the auxiliary law the probability
+of failure of the first test is
+\[
+  O\left(nN^{\fc-1}+\frac{nM}{N}\right)=o(1).
+\]
+In particular $\mathbb P_{\rm aux}(D)\ge 1-o(1)$.
+\end{lemma}
+\begin{proof}
+An edge of a prescribed type is specified by either endpoint,
+so even after reversing orientations the auxiliary law puts mass
+$N^{-n}$ on every ordered array of prescribed types. Conditioning
+on $D$ keeps all legal arrays equally likely. Each grouped outcome
+has $(k!)^\mu$ orderings. For a single draw at most $N^{\fc}$
+initial vertices are excluded by the tree condition. Given all
+earlier draws, at most $2M$ choices meet $\mathbb T^+$ or previously
+seen endpoints, by the bijection between fibres. Sum these bounds
+over the $n$ draws. The first test implies $D$, and $M\le L^{\fa}$
+by the size choice for the collar and donors.
+\end{proof}
+
+\nodeid{G.cross}
+\begin{lemma}[Ward estimate with a fixed collar]\label{bp:G.cross}\uses{G.draw,R.entries,F.matrix,P.scales,P.size}
+Under the same auxiliary law let $Z$ be the sum of $|G_{uv}|^2$
+over ordered pairs of positions in different blocks. Each vertex
+of $\mathbb T^+$ occupies one position in the first block, and each
+donor contributes two positions in its own block. This defines $Z$
+even for colliding draws. Then
+\[
+ \mathbb E_{\rm aux} Z\lesssim
+   \frac{M^2}{N\eta}
+     \bigl(|\Im m^{\rm ver}|_\infty+\varepsilon_*+\varepsilon\bigr)
+ \le C L^{-2}\varphi^2 .
+\]
+\end{lemma}
+\begin{proof}
+Each cross-block pair contains a random position. By symmetry of
+$G$ call it $v$. Conditional on the position $u$ in the other
+block, $v$ is uniform on some fibre $\mathbb G_j$ by independence
+and the matching property. This includes a deterministic $u$ in
+the collar. Hence
+\[
+ \mathbb E_{\rm aux}(|G_{uv}|^2\mid u)
+   =N^{-1}\sum_{v'\in\mathbb G_j}|G_{uv'}|^2
+   \le (N\eta)^{-1}\Im G_{uu}.
+\]
+Use the pointwise imaginary part bound from
+Lemma~\ref{bp:R.entries} and sum over at most $M^2$ pairs.
+The last inequality uses $M\le L^{\fa}$ and the definition of
+$\varphi$. On the first test, $Z$ is the squared Hilbert--Schmidt
+norm of the off-block matrix, so $Z\le\varphi^2$ suffices for the
+second test.
+\end{proof}
+
+\nodeid{G.detect}
+\begin{lemma}[Uniform detection]\label{bp:G.detect}\uses{G.mean,G.draw,G.cross,S.hoeffding}
+For every $\cG\in J$ the sampling law satisfies
+$\mathbb P_{\cG}(C(\cG))\ge 1/2$ for all sufficiently large $N$,
+uniformly in the pair and code.
+\end{lemma}
+\begin{proof}
+Markov's inequality gives $\mathbb P_{\rm aux}(Z>\varphi^2)
+\lesssim L^{-2}$. For each group apply the complex bounded-sum
+inequality under the auxiliary law to the independent entries
+$X_{v_{\alpha,s}}^{e_\alpha}$ with coefficients $1/k$. By a union
+bound the probability that any group mean differs from
+$\overline X^{e_\alpha}$ by more than $\varepsilon L^{-3}$ is at most
+\[
+ 4\mu\exp(-ckL^{-6})\le 4\mu\exp(-cL^2)=o(1).
+\]
+When the first test holds, these are precisely the means in the
+third test, whose bounds now follow from Lemma~\ref{bp:G.mean}.
+Combining the three failures gives an auxiliary exceptional
+probability $o(1)$. Divide this bound by
+$\mathbb P_{\rm aux}(D)\ge 1-o(1)$ to obtain the claim.
+\end{proof}
+
+\subsection{Rarity on each rematching orbit}
+
+Fix $\cG\in J$ and a sample in $C(\cG)$.
+All probabilities below refer to independent uniform permutations
+of the $k+1$ slots in each group. Write $P=G(\Ext(\cT,Q),z)$,
+using the original $Q$ throughout. The event of a return to $J$
+will be used in deterministic implications only.
+
+\nodeid{G.freeze}
+\begin{lemma}[Variation of empirical weights]\label{bp:G.freeze}\uses{G.sample,S.woodbury,F.matrix,R.entries,R.vertex,P.bounds}
+Whenever $\cG^\sigma\in\Omega(z)$, its empirical weights $Q^\sigma$
+satisfy
+\[
+  |Q^\sigma-Q|_\infty\lesssim\frac{M}{N\eta}+\frac{M}{N}
+        =o(\varepsilon L^{-2}).
+\]
+\end{lemma}
+\begin{proof}
+The difference $\Xi^\sigma=A-A^\sigma$ has entries of modulus at
+most one and at most $4\mu(k+1)$ nonzero entries. Fix $i$ and an
+injection $f$ from $\mathbb G_i$ into the vertex set. From
+$G^\sigma-G=G\Xi^\sigma G^\sigma$ and Cauchy--Schwarz,
+\[
+ \begin{aligned}
+ \frac1N\sum_{x\in\mathbb G_i}|G^\sigma_{xf(x)}-G_{xf(x)}|
+ &\le \frac1N\sum_{(u,v)\in\operatorname{supp}\Xi^\sigma}
+    \Big(\sum_{x\in\mathbb G_i}|G_{xu}|^2\Big)^{1/2}
+    \Big(\sum_{x\in\mathbb G_i}|G^\sigma_{vf(x)}|^2\Big)^{1/2}\\
+ &\le \frac1{N\eta}\sum_{(u,v)\in\operatorname{supp}\Xi^\sigma}
+    \sqrt{\Im G_{uu}\Im G^\sigma_{vv}}\lesssim\frac M{N\eta}.
+ \end{aligned}
+\]
+Both diagonal bounds hold by the two a priori events.
+Taking $f(x)=x$ controls $Q_i^\sigma-Q_i$. Taking $f(x)=x_e$
+uses the old neighbour. Replacing it in the first summand by the new
+neighbour costs $O(M/N)$ since at most $2\mu(k+1)$ vertices can
+change their neighbour and the entries of $G^\sigma$ are bounded.
+This proves the asserted bound for the numerators $p_e$ as well.
+Use the quotient formula and the uniform lower bounds on the
+vertex averages. Finally $\eta\le 2d_{\max}$,
+$M\le L^{\fa}$ and $\varepsilon\ge L^{3\fa}/(N\eta)$ give an
+upper bound $O(L^{-2\fa}\varepsilon)$.
+\end{proof}
+
+\nodeid{G.return}
+\begin{lemma}[Comparison on return to the prescribed witness]\label{bp:G.return}\uses{G.freeze,G.bad,B.code,B.compare,B.propagation,P.bounds}
+For every permutation with $\cG^\sigma\in J$ one has
+\[
+  |P_{xy}-P^{[r]}_{xy}(\cG^\sigma,Q^\sigma)|
+      =o(\varepsilon L^{-1}).
+\]
+\end{lemma}
+\begin{proof}
+The inner graph and its boundary stubs are preserved by tracing
+the same code. On return to $J$ this code is again a valid witness,
+so the collar estimates apply in the new graph. Put
+$P^\sigma=G(\Ext(\cT,Q^\sigma),z)$. Subtract the two inverses and
+use the resolvent identity to obtain
+\[
+ P^\sigma_{xy}-P_{xy}=\sum_{\alpha=1}^{\mu}
+       P_{xl_\alpha}(Q^\sigma_{e_\alpha}-Q_{e_\alpha})
+       P^\sigma_{l_\alpha y}.
+\]
+Cauchy--Schwarz and the two boundary row bounds give
+$|P^\sigma_{xy}-P_{xy}|\lesssim |Q^\sigma-Q|_\infty$.
+The remaining error is
+$O((1+r)|R(Q^\sigma,z)|_\infty+\beta^{2r})$ by the collar
+comparison. Here $r=O(L)$, $|R(Q^\sigma,z)|_\infty\le
+C_R\varepsilon L^{-3}$ and $\beta^{2r}\le L^{-3\fa}\varepsilon$.
+\end{proof}
+
+\nodeid{G.diagonal}
+\begin{lemma}[Concentration of the diagonal sum]\label{bp:G.diagonal}\uses{G.sample,B.data,B.donor,B.effective,B.propagation,S.hoeffding,G.mean}
+With $c_\alpha=P_{xl_\alpha}P_{l_\alpha y}$ and
+$I^\sigma=\sum_\alpha c_\alpha(h_\alpha^\sigma-Q_{e_\alpha})$,
+\[
+ \mathbb P_\sigma\bigl(|I^\sigma|>\varepsilon/(3L)\bigr)
+       \le 4\exp(-cL^4).
+\]
+\end{lemma}
+\begin{proof}
+The random value $h_\alpha^\sigma$ equals $H_{\alpha\alpha}$
+at slot zero and the corresponding original donor value otherwise.
+Thus $Y_\alpha=h_\alpha^\sigma-Q_{e_\alpha}$ is bounded by
+$C\varepsilon$ and depends only on $\sigma_\alpha(0)$.
+The variables $Y_\alpha$ are independent. The uniform slot law gives
+\[
+ |\mathbb E_\sigma Y_\alpha|
+ \le \frac{|H_{\alpha\alpha}-Q_{e_\alpha}|}{k+1}
+       +\frac{k}{k+1}(C_0+1)\varepsilon L^{-3}
+ \lesssim\varepsilon L^{-3}.
+\]
+By the boundary estimates,
+\[
+ \sum_\alpha|c_\alpha|\lesssim 1,\qquad
+ \sum_\alpha|c_\alpha|^2
+ \le \max_\alpha|P_{xl_\alpha}|^2
+                 \sum_\alpha|P_{l_\alpha y}|^2
+ \lesssim\beta^{2\ell}\le L^{-6}.
+\]
+In particular $|\mathbb E_\sigma I^\sigma|\le\varepsilon/(12L)$
+for large $N$. If all coefficients vanish the result is immediate.
+Otherwise the bounded-sum estimate at deviation $\varepsilon/(4L)$
+gives $4\exp(-c/(L^2\sum_\alpha|c_\alpha|^2))$, as required.
+\end{proof}
+
+\nodeid{G.offdiag}
+\begin{lemma}[Few unchanged stubs]\label{bp:G.offdiag}\uses{G.sample,B.data,B.effective,B.propagation,S.fixed}
+Let $t=\lceil L\rceil$ and set
+\[
+ II^\sigma=\sum_{\substack{\alpha,\beta\in\mathsf F_\sigma\\
+                               \alpha\ne\beta}}
+                 P_{xl_\alpha} H_{\alpha\beta} P_{l_\beta y}.
+\]
+Then $\mathbb P_\sigma(|\mathsf F_\sigma|\ge t)\le 1/t!$.
+For every other permutation $|II^\sigma|\lesssim\varepsilon L^{-4}$.
+\end{lemma}
+\begin{proof}
+Any given $t$ distinct stubs are unchanged with probability
+$(k+1)^{-t}$ by independence of the groups. There are
+$\binom{\mu}{t}$ choices, with zero choices for $t>\mu$.
+Use $\mu\le k$ for the factorial bound. Otherwise at most $t^2$
+terms occur, each bounded by $C\varepsilon\beta^{2\ell}$
+using the off-diagonal bound on $H$ and both pointwise propagation
+estimates. Since $\beta^\ell\le L^{-3}$ this gives the result.
+\end{proof}
+
+\nodeid{G.rare}
+\begin{lemma}[Return probability]\label{bp:G.rare}\uses{G.return,G.diagonal,G.offdiag,B.leading,P.bounds,S.fixed}
+For every fixed $q>0$ and all sufficiently large $N$, uniformly
+over starting lifts in $J$ and samples in $C(\cG)$,
+\[
+ \mathbb P_\sigma(\cG^\sigma\in J,\ \mathbf S^\sigma\in C(\cG^\sigma))
+ \le 4\exp(-cL^4)+1/\lceil L\rceil! = O_q(N^{-q}).
+\]
+\end{lemma}
+\begin{proof}
+Outside the two exceptional permutation sets the boundary expansion gives
+\[
+ |G^\sigma_{xy}-P_{xy}|
+ \le \frac{\varepsilon}{3L}
+   +C\bigl(\varepsilon L^{-4}+\varphi+\mu^{5/2}\varepsilon^2\bigr)
+ \le \frac{\varepsilon}{2L}.
+\]
+Indeed $\varphi=O(\varepsilon L^{-5})$ and
+$\mu^{5/2}\varepsilon\le M^{5/4}\varepsilon\lesssim L^{-3\fa/4}$ since $k\ge\mu$.
+If $\cG^\sigma\in J$, Lemma~\ref{bp:G.return} now implies
+$|G^\sigma_{xy}-P^{[r]}_{xy}(\cG^\sigma,Q^\sigma)|<
+\varepsilon/L$, contradicting the defining strict inequality.
+This proves an inclusion of the return event in the two exceptional
+sets under the full permutation law. No concentration inequality has
+been applied conditionally on return. For $t=\lceil L\rceil$,
+$t!\ge(t/2)^{\lfloor t/2\rfloor}$, which dominates every fixed
+power of $N$.
+\end{proof}
+
+\nodeid{G.improve}
+\begin{proposition}[Improvement simultaneously over all pairs]\label{bp:G.improve}\uses{G.bad,G.detect,G.rare,S.collar,S.uniform,S.transfer,B.code,F.tail}
+For each fixed $C_R>0$ and $q>0$ the uniform lift law satisfies
+\[
+ \mathbb P\left(
+    \cG\in\Omega(z),\
+    |R(Q,z)|_\infty\le C_R\varepsilon L^{-3},\
+    \max_{x,y}|G_{xy}-P^{[r]}_{xy}(\cG,Q)|>\varepsilon L^{-1}
+ \right)=O_q(N^{-q})
+\]
+uniformly at each admissible $z$ with $|z|\le 2d_{\max}$.
+\end{proposition}
+\begin{proof}
+For each fixed pair and code, the collar sampling rule preserves the
+erased data and gives equal mass to all completions. This uses the
+full lift law. The tests of membership in $\Omega(z)$, the witness
+test and the admissibility tests are evaluated on each completion.
+Uniform detection and the return estimate therefore give, by
+probability transfer, $\mathbb P(J_{xy\omega})\le
+2(4\exp(-cL^4)+1/\lceil L\rceil!)$. Every bad pair admits a code.
+For at most $N^{C_{\rm code}}$ codes per pair and $|V(\cH)|^2 N^2$
+ordered pairs, use the preceding estimate with exponent
+$q+C_{\rm code}+3$ and sum. All constants were uniform in the
+pair and witness. This proves the fixed-parameter proposition.
+\end{proof}
+
+\clearpage
+% ===== CONTINUATION =====
+\section{Continuation from large spectral parameter}
+
+The two probabilistic improvements were proved at a deterministic
+$z$ under the uniform law on all lifts.
+This section constructs the continuous witness for stability from a
+finite list of successful tests. It gives the stronger assertion that
+the full list controls the intervals between its points.
+
+\subsection{Initialization}
+
+\nodeid{C.walk}
+\begin{lemma}[Matching short walks]\label{bp:C.walk}\uses{F.matrix,T.schur,P.balls}
+Let $D=d_{\max}$ throughout this section. For $|z|\ge2D$,
+$\cG\in\bar\Omega$ and $F=F_{xy}$,
+\[
+ |G_{xy}(z)-(P_F(m,z))_{xy}|\le C\,4^{-r}|z|^{-3}.
+\]
+\end{lemma}
+\begin{proof}
+On the lift and on the completed graph $\TE(F)$, the adjacency
+operator has norm at most $D$ by the degree bound. The inverse is
+$-\sum_{j\ge0}A^j z^{-j-1}$, as seen by multiplying finite partial
+sums and taking the norm limit. Induction on $j$ identifies a matrix
+entry of $A^j$ with the walk count. Any $x$--$y$ walk leaving $F$
+has at least $r+1$ steps up to the first outside vertex and at least
+$r+1$ steps back from the last outside vertex. This also holds on the
+completion, since attachment vertices have distance at least $r$
+from both centres inside $F$. Walks staying inside coincide.
+Use exact compression and bound the remaining two tails by
+$2\sum_{j\ge2r+2}D^j/|z|^{j+1}\le4D^{2r+2}|z|^{-2r-3}$.
+\end{proof}
+
+\nodeid{C.startQ}
+\begin{lemma}[Averaging at large modulus]\label{bp:C.startQ}\uses{C.walk,T.cover,T.regularity,F.empirical,P.size,T.schur}
+For $\cG\in\bar\Omega$, $z\in\mathcal D_N$ with $|z|\ge2D$ and $e=(i,j)$,
+\[
+ |Q_i-m_i|+|p_e+m_i m_e|\lesssim\beta^r|z|^{-3},\qquad
+ |Q_e-m_e|\lesssim\beta^r |z|^{-2}.
+\]
+\end{lemma}
+\begin{proof}
+At roots whose $(r+1)$-ball is a tree the two relevant completions
+give precisely $m_i$ and $-m_i m_e$. Use the short-walk bound.
+At any other root, the walks of length zero and one in the lift
+and the universal cover still agree at these entries. Summing from
+length two gives $O(|z|^{-3})$. The exceptional fraction in each
+fibre is at most $N^{\fc-1}\le\beta^{2r}$. Average and use
+$4^{-r}\le\beta^r$. Since $|m_i|\asymp |z|^{-1}$, also
+$|Q_i|\asymp |z|^{-1}$. Now
+$Q_e-m_e=-(p_e+m_i m_e+m_e(Q_i-m_i))/Q_i$ gives the second estimate.
+\end{proof}
+
+\nodeid{C.start}
+\begin{proposition}[Strong initial bounds]\label{bp:C.start}\uses{C.startQ,C.walk,T.identity,T.perturb,P.balls,P.bounds,P.events}
+On $\bar\Omega$ and $\mathcal D_N\cap\{|z|\ge2D\}$,
+\[
+ U+\rho+\Lambda\lesssim\beta^r,\qquad
+ \cG\in\Omega_{L^{-3}}(z),\qquad
+ \rho(z)\le\varepsilon(z)L^{-3}.
+\]
+\end{proposition}
+\begin{proof}
+We have $|Q_e|\asymp |m_e|\asymp |z|^{-1}$. The identity
+$R=(Q-m)/(Qm)-B(Q-m)$ gives $\rho\lesssim\beta^r$.
+Since $(1+r)U=o(1)$ the weighted models exist, and replacing the
+physical weight by $Q$ costs $O(U)$ entrywise. Add the short-walk
+error. Finally $\varepsilon_*\ge\varepsilon\ge L^{3\fa}\beta^r$,
+which absorbs all constants uniformly, even as $|z|\to\infty$.
+\end{proof}
+
+\subsection{Transporting the predicates}
+
+\nodeid{C.ward}
+\begin{lemma}[Short step for the full inverse]\label{bp:C.ward}\uses{F.matrix,R.entries,P.events}
+Let $z,w\in\mathcal D_N^0$, $|w-z|\le c_1/N$ for any fixed $c_1$.
+If $\cG\in\Omega(z)$ then
+$\|G(w)-G(z)\|_{\max}\lesssim_{c_1}1/(N\eta)$.
+\end{lemma}
+\begin{proof}
+For a column at $y$ use
+$G(w)=[I+(w-z)G(w)]G(z)$ and $\|G(w)\|_2\le1/\Im w$.
+This bounds its Euclidean norm by twice the norm at $z$, since
+$N\eta\ge L^\fb$. At $z$ each squared column norm is at most
+$C/\eta$ by Ward and the diagonal bound. Transpose symmetry gives
+the corresponding row norm. Apply Cauchy--Schwarz to the $xy$ entry
+of $(w-z)G(z)G(w)$. No bound at $w$ is assumed.
+\end{proof}
+
+\nodeid{C.transport}
+\begin{lemma}[Short step for all tests]\label{bp:C.transport}\uses{C.ward,R.vertex,T.variation,T.zchange,P.order,P.domain,P.bounds,F.empirical}
+Under the preceding hypotheses all tests at $w$ are defined, and
+with $n=N\eta$,
+\begin{align*}
+ |Q(w)-Q(z)|_\infty+|U(w)-U(z)|+|\rho(w)-\rho(z)|
+    &\lesssim_{c_1}n^{-1},\\
+ |\Lambda(w)-\Lambda(z)|&\lesssim_{c_1} L/n.
+\end{align*}
+In particular if $\cG\in\Omega_a(z)$, $0<a\le1/2$, then
+$\cG\in\Omega_{a+C_{c_1} L^{-4}}(w)$.
+\end{lemma}
+\begin{proof}
+Average the preceding entry differences to control $Q^{\rm ver}$ and
+$p$. The vertex denominators at $z$ are bounded below, hence so are
+those at $w$. Take quotients to estimate $Q$. This bounds its directed
+coordinates away from zero at $w$, and the residual difference follows
+by subtraction. The physical variation estimate bounds the change of
+$m$ by $O(1/n)$, so $U(w)\le U(z)+C/n\le2\varepsilon_*(w)$ by
+short-step comparability. Apply safe evaluation at $w$, then the
+two-argument estimate on every component of $F_{xy}$. Its contribution
+is $O(1/n+(1+r)/N)=O(L/n)$ since $\eta\le 2D$. Taking maxima uses
+$|\max f-\max g|\le\max|f-g|$. Finally divide by the scales at $w$.
+The additive loss is $O(L^{1-3\fa})$ and the relative scale change
+is $O(L^{-\fb})$. Both fit inside $C_{c_1} L^{-4}$.
+\end{proof}
+
+\nodeid{C.balance}
+\begin{lemma}[Exact bipartite balance]\label{bp:C.balance}\uses{F.empirical,T.identity,T.dyson}
+When $\cH$ is bipartite, let $\sigma_i\in\{1,-1\}$ have opposite
+signs at adjacent types. For every lift and $z\in\C_+$,
+\[
+ \sum_i\sigma_i(Q_i-m_i)=0.
+\]
+\end{lemma}
+\begin{proof}
+Multiply $1+z Q_i=\sum_{t(e)=i}p_e$ by $\sigma_i$ and sum. Pairing
+$e,\bar e$ cancels the right side. For $m_i$ the analogous term is
+$-m_i m_e$, with the same reversal symmetry. Subtract the two equalities
+and divide by $z\ne0$. No equality of bipartition sizes is required.
+\end{proof}
+
+\subsection{The path required by stability}
+
+\nodeid{C.failure}
+\begin{definition}[Failed improvement at a deterministic point]\label{bp:C.failure}\uses{P.events,R.improve}
+Fix the constant $C_R\ge1$ in the residual improvement, increasing
+it once if needed. For $z\in\mathcal D_N^0$ define the event
+\[
+ \mathcal E(z)=\{\cG\in\Omega(z):
+      \rho(z)> C_R\varepsilon(z)L^{-3}\ \text{or}\
+      \Lambda(z)>\varepsilon(z)L^{-1}\}.
+\]
+For $E\in\mathfrak I$ put $h(E)=\sqrt{4D^2-E^2}$ and
+$z(t)=E+\mathrm i t$. A vertical list is a finite decreasing list
+$t_0=h(E)>t_1>\cdots>t_K\ge\eta_{\min}$ of gaps at most $1/N$.
+A singleton is allowed. Use $z_j=z(t_j)$.
+\end{definition}
+
+\nodeid{C.prob}
+\begin{lemma}[One-point failure probability]\label{bp:C.prob}\uses{C.failure,R.improve,G.improve,F.tail,P.scales}
+For every fixed $z\in\mathcal D_N^0$, $\mathcal E(z)$ is negligible
+under $\P$, uniformly in $z$.
+\end{lemma}
+\begin{proof}
+Partition at $\rho=C_R\varepsilon L^{-3}$, assigning equality to
+the low side. Use the residual improvement on the high side and
+the simultaneous Green's function improvement on the low side.
+The latter already includes the union over ordered vertex pairs.
+\end{proof}
+
+\nodeid{C.path}
+\begin{lemma}[A residual bound along the full segment]\label{bp:C.path}\uses{C.failure,C.transport,P.order,P.bounds,F.empirical}
+Let $1\le k\le K$. Suppose that for every $j<k$,
+$\cG\in\Omega^-(z_j)$ and $\rho(z_j)\le C_R\varepsilon(z_j)L^{-3}$.
+Then $q_t=Q(z(t))$ is continuous for $t_k\le t\le t_0$, has nonzero
+directed coordinates there, and
+\[
+ \sup_t |q_t-m(z(t))|_\infty=o(1),\qquad
+ \sup_t |R(q_t,z(t))|_\infty\le C_2\varepsilon(z_k)L^{-3}
+\]
+for a fixed $C_2$. Also $\cG\in\Omega(z_k)$.
+\end{lemma}
+\begin{proof}
+For each $t$ take $j<k$ with $t_{j+1}\le t\le t_j$.
+Transport from $z_j$ gives $\Omega(z(t))$, hence all denominators,
+and the uniform $o(1)$ bound. The sharper transport bound on the
+residual yields
+\[
+ \rho(z(t))\le C_R\varepsilon(z_j)L^{-3}+C/(Nt_j)
+ \le (C_R+C L^{3-3\fa})\varepsilon(z_k)L^{-3}.
+\]
+Use vertical monotonicity and $1/(Nt_j)\le 1/(Nt_k)$.
+Continuity follows from the empirical quotient identity. This argument
+includes $t=t_k$ and uses only earlier improved tests.
+\end{proof}
+
+\nodeid{C.stable}
+\begin{lemma}[Stability with a residual gain]\label{bp:C.stable}\uses{T.stability,T.zero,C.balance,C.path,P.domain,C.start}
+At a point $z_k$ reached by the preceding path lemma,
+\[
+ U(z_k)\le C_3\,\varepsilon_*(z_k)/L.
+\]
+\end{lemma}
+\begin{proof}
+The path gives the smallness hypotheses and the pointwise residual
+bound with $b_k=C_2\varepsilon(z_k)L^{-3}$. In a stable region this
+gives $U\le C b_k$, also at a bipartite bulk zero because
+$V_i(Q,z)=Q_i$ and the signed discrepancy vanishes.
+
+For a regular edge or cusp let $d=|z_k-\tau|$ and $\alpha=1/2$ or
+$2/3$. Use the stability input on the segment up to its fixed upper
+height. If that height exceeds $h(E)$, extend by the actual $Q$
+using the large-modulus estimate, increasing $C_2$ by a fixed amount.
+Indeed $U=O(\beta^r)=o(1)$ and $\rho=O(\beta^r)\le
+\varepsilon(z_k)L^{-3}$ there. Thus a continuous witness is available
+over the whole required interval. Write $\varepsilon=\varepsilon(z_k)$.
+As $\theta=C_2L^{-3}\le1$, we have
+\[
+ \frac{b_k}{(b_k+d)^\alpha}
+ \le \theta^{1-\alpha}\frac{\varepsilon}{(\varepsilon+d)^\alpha}
+ \le C\varepsilon_*(z_k)L^{-1}.
+\]
+The last inequality uses $3(1-\alpha)\ge1$. This is where the
+power three in the residual improvement is needed.
+\end{proof}
+
+\nodeid{C.induct}
+\begin{proposition}[Induction on a vertical list]\label{bp:C.induct}\uses{C.start,C.failure,C.path,C.stable}
+There is a fixed $K_0$ such that any $\cG\in\bar\Omega$ outside
+$\bigcup_{j=0}^{K}\mathcal E(z_j)$ satisfies at every node
+\[
+ \rho(z_j)\le C_R\varepsilon(z_j)L^{-3},
+ \qquad \cG\in\Omega_{K_0/L}(z_j)\subseteq\Omega^-(z_j).
+\]
+\end{proposition}
+\begin{proof}
+Take $K_0\ge\max(2,C_3)$ and then $N$ large enough. The large-modulus
+estimate supplies both bounds at $j=0$. Given the assertions at all
+earlier indices, the path lemma gives $\Omega(z_k)$ and the stability
+lemma gives the improved directed bound. Since $\mathcal E(z_k)$
+does not occur, both remaining inequalities hold with sum at most
+$(1+C_R L^{-2})\varepsilon(z_k)/L$. This closes the induction
+including the residual assertion, which is needed again at the next step.
+\end{proof}
+
+\nodeid{C.point}
+\begin{corollary}[Pointwise bootstrap]\label{bp:C.point}\uses{C.induct,C.prob,F.tail}
+At each deterministic $z\in\mathcal D_N^0$ the event
+$\Omega(z)\setminus\Omega^-(z)$ is negligible.
+\end{corollary}
+\begin{proof}
+Make a list from $h(E)$ down to $\Im z$ with
+$\lceil N(h(E)-\Im z)\rceil$ equal gaps, or just the top when
+the heights coincide. Its length is $O(N)$. Failure implies a failed
+improvement somewhere on this list. Sum the probabilities at exponent
+$q+1$ for target $q$. The next result uses the list induction directly.
+\end{proof}
+
+\nodeid{C.uniform}
+\begin{theorem}[Uniform continuation]\label{bp:C.uniform}\uses{C.induct,C.transport,C.prob,C.start,F.tail,F.typical,P.events}
+For every integer $q\ge1$ and all sufficiently large $N$,
+\[
+ \P_{\rm good}\{\forall z\in\mathcal D_N,\ \cG\in\Omega^-(z)\}
+ \ge 1-C_q N^{-q}.
+\]
+\end{theorem}
+\begin{proof}
+Partition $[-D,D]$ into $O(N)$ closed intervals of length at most
+$1/N$, choosing one point of $\mathfrak I$ in each nonempty
+intersection. This gives a net within the allowed real set, including
+isolated points. The empty domain is vacuous. For each chosen $E'$
+take a vertical list ending exactly at $\eta_{\min}$ by the equal-gap
+construction. There are $O(N^2)$ points in all. Exclude the union
+of their failed improvements using power $q+2$ under $\P$. Restrict
+to $\bar\Omega$ and divide by its probability, at least $1/2$.
+On the remaining event every list satisfies the induction conclusion.
+
+Given $z=E+\mathrm i\eta\in\mathcal D_N^0$, choose $E'$ as above.
+Since $|h'|\le1$ on $[-D,D]$, the height
+$\min(\eta,h(E'))$ differs from $\eta$ by at most $1/N$.
+A list point is within another $1/N$ vertically, hence within $3/N$
+of $z$. Transport from it with $a=K_0/L$ gives $\Omega^-(z)$
+for large $N$. For $|z|\ge2D$ apply the deterministic start.
+All events are subsets of a finite lift space, including the
+intersection over all spectral parameters.
+\end{proof}
+
+\clearpage
+% ===== RESULTS =====
+\section{Local law and eigenvectors}
+
+\nodeid{M.local}
+\begin{definition}[Physical local comparison]\label{bp:M.local}\uses{P.balls,T.schur}
+For each lift, define $G^{\rm loc}(z)$ entry by entry by
+\[
+ G^{\rm loc}_{xy}(z)=
+ \big(P_{\cB_r(\{x,y\},\cG)}(m(z),z)\big)_{xy}.
+\]
+For fixed $x,y$ it is a function of the typed induced ball alone.
+The neighbourhood is random. Different entries may use different
+finite matrices. Each diagonal entry uses just a single-centre ball.
+\end{definition}
+
+\nodeid{M.replace}
+\begin{lemma}[Changing the weight in the final comparison]\label{bp:M.replace}\uses{M.local,P.events,P.bounds,T.perturb,T.regularity,F.empirical,T.dyson}
+If $\cG\in\Omega^-(z)$, then
+\[
+ \|G(z)-G^{\rm loc}(z)\|_{\max}
+ +|Q^{\rm ver}(z)-m^{\rm ver}(z)|_\infty\lesssim\varepsilon_*(z).
+\]
+\end{lemma}
+\begin{proof}
+For every component of a comparison graph the perturbation
+hypothesis holds because $(1+4r+1)U=o(1)$. Changing the weight costs
+$O(U)$ entrywise. Add $\Lambda$ and use $\varepsilon\le\varepsilon_*$.
+For the vertex claim use $u_i=\sum_{t(e)=i}(Q_e-m_e)$.
+Reconstruction gives $Q_i-m_i=m_i^2 u_i/(1-m_i u_i)$.
+The denominator is at least $1/2$ in modulus for large $N$
+since $|m_i|$ is uniformly bounded and $|u_i|\le d_{\max}U$.
+This also handles the unbounded part of the domain.
+\end{proof}
+
+\nodeid{M.quantitative}
+\begin{theorem}[Quantitative local law]\label{bp:M.quantitative}\uses{C.uniform,M.replace,P.scales}
+Fix the base graph, $\delta>0$, $0<\fc<1$ and the parameters of
+Definition~\ref{bp:P.scales}. Assume the two Dyson inputs. For every
+integer $q\ge1$ there exist $C_q,N_q$ such that for each $N\ge N_q$,
+with probability at least $1-C_q N^{-q}$ under the uniform law
+on $\bar\Omega$, both bounds below hold simultaneously for
+all $E\in\mathfrak I$ and all $\eta\ge L^\fb/N$.
+\[
+ \max_{x,y\in\bG}|G_{xy}(z)-G^{\rm loc}_{xy}(z)|
+       \le C\varepsilon_*(z),\qquad
+ \max_{i\in\bH}|Q_i(z)-m_i(z)|\le C\varepsilon_*(z).
+\]
+Here $C$ is deterministic and independent of the lift, $N$ and $z$.
+\end{theorem}
+\begin{proof}
+Use the single event of uniform continuation. On every lift in
+this event apply the deterministic replacement at an arbitrary $z$.
+All constants are uniform. In particular the event can be chosen
+before evaluating a random real part such as an eigenvalue.
+\end{proof}
+
+\nodeid{M.power}
+\begin{corollary}[Power form of the local law]\label{bp:M.power}\uses{M.quantitative,P.bounds,P.cross,P.size}
+With the same probability and on $\eta_{\min}\le\eta\le1$,
+\[
+ \|G(z)-G^{\rm loc}(z)\|_{\max}\le C(N\eta)^{-c},
+ \qquad c=\min\{\kappa/6,\,1/15\}>0 .
+\]
+\end{corollary}
+\begin{proof}
+Let $n=N\eta\le N$. As in the error budget,
+$\varepsilon\lesssim L^{3\fa}(N^{-\kappa}+n^{-1/2})$.
+For the first summand absorb $L^{3\fa}$ into $N^{\kappa/2}$ and use
+$N^{-\kappa/2}\le n^{-\kappa/2}$. For the second use
+$L^{3\fa}\le n^{3/10}$. Taking the cube root gives the exponent above.
+\end{proof}
+
+\nodeid{M.eigentest}
+\begin{lemma}[A diagonal test for an entire eigenspace]\label{bp:M.eigentest}\uses{F.matrix}
+Let $A$ be real symmetric and $Au=\lambda u$ with $u$ a complex
+unit vector and $\lambda$ real. For every coordinate $x$ and every
+$\eta>0$,
+\[
+ |u(x)|^2\le\eta\,\Im G_{xx}(\lambda+\mathrm i\eta).
+\]
+\end{lemma}
+\begin{proof}
+At this spectral parameter $Gu=(\mathrm i/\eta)u$.
+Cauchy--Schwarz bounds $|u(x)|^2/\eta^2$ by the squared norm of
+row $x$. The Ward identity gives $\Im G_{xx}/\eta$. This argument
+applies to each unit vector in a repeated eigenspace.
+\end{proof}
+
+\nodeid{M.delocalization}
+\begin{theorem}[Complete eigenvector delocalization]\label{bp:M.delocalization}\uses{M.quantitative,M.eigentest,T.bound,T.moments,P.bounds,F.geometry}
+With the parameters and probability of the quantitative local law,
+every normalized eigenvector of the lift whose eigenvalue is at
+distance at least $\delta$ from every singular energy satisfies
+\[
+ \|u\|_\infty\le C\, L^{\fb/2}/\sqrt N .
+\]
+This includes old and new eigenvectors and arbitrary unit vectors
+in degenerate eigenspaces.
+\end{theorem}
+\begin{proof}
+The adjacency norm is at most $d_{\max}$, so the eigenvalue
+$\lambda$ belongs to $\mathfrak I$. Evaluate the uniform estimate
+at $z=\lambda+\mathrm i L^\fb/N$. The physical diagonal is bounded
+by the one-cycle kernel estimate, and the error is $o(1)$. Thus
+$\Im G_{xx}\le C$ for every $x$. Apply the diagonal test and take
+square roots. The deterministic implication is simultaneous over
+all admissible eigenpairs, without a union bound over vectors.
+\end{proof}
+
+\nodeid{M.full}
+\begin{corollary}[What the full lift law gives]\label{bp:M.full}\uses{M.quantitative,M.power,M.delocalization,F.typical}
+Under the unrestricted uniform lift law, the probability that the
+geometry and the three preceding conclusions all hold is at least
+$1-CN^{\fc-1}-C_qN^{-q}$.
+\end{corollary}
+\begin{proof}
+Split the failure into $\bar\Omega^c$ and failure inside $\bar\Omega$.
+The second probability is bounded by the conditional failure
+probability because $\P(\bar\Omega)\le1$. All three conclusions
+hold on the same conditional event. The unrestricted estimate retains
+the geometry cost.
+\end{proof}
+
+\clearpage
+\phantomsection\label{guideImpl}
+\pdfbookmark[1]{Implementation notes}{formalnotes}
+\markboth{Implementation notes}{}
+\section*{Implementation notes}
+\kicker{OBJECTS TO DECLARE FIRST}
+Keep the two vertex sets and the directed types separate. For a fixed
+base, the following signatures suffice for the finite parts of the proof.
+Here $\operatorname{Perm}(X)$ means a bijection of a finite type $X$.
+\[
+\begin{aligned}
+ \mathrm{Vertex}(N)&=\bH\times[N],&
+ \mathrm{Dir}&=\{(i,j)\in\bH^2:i\sim j\},\\
+ \mathrm{Lift}(N)&=E^+\longrightarrow\operatorname{Perm}([N]),&
+ \mathrm{Weight}&=\mathrm{Dir}\longrightarrow\mathbb C,\\
+ \mathrm{Fibre}(i)&=\{x\in\mathrm{Vertex}(N):\pi(x)=i\},&
+ \mathrm{Slot}(F)&=\{(x,e):x\in F,\ e\in\mathscr M_F(x)\}.
+\end{aligned}
+\]
+Represent a subgraph by its vertex and edge sets. This permits a cut
+edge with both ends still present. The type map on every subgraph is
+injective on each neighbour set. For a slot use its own index even if
+other slots have the same tail. The slot map into the interior need
+not be injective. Reindexing a matrix by a permutation preserves the
+operator norm. Restriction to a subset is a contraction.
+
+\kicker{QUANTIFIERS AND DOMAIN GUARDS}
+An estimate declared uniform in $z$ at fixed $z$ takes the form
+\[
+ \forall q\ \exists K,N_0\ \forall N\ge N_0\
+ \forall z\in\mathcal D_N^0,\quad \P(\mathcal E(z))\le K N^{-q}.
+\]
+The conclusion of \linkid{C.uniform} instead puts $\forall z$ inside
+one event. Retain the finite list of failed tests as the witness for
+the exceptional set. This gives a finite proof of the probability
+estimate even when the final domain is uncountable.
+
+An inverse in a total language should carry a proof that the matrix
+is a unit before any cancellation. For $G$ and its compressions,
+\linkid{F.matrix} supplies that proof. For $P_F$ with complex weights,
+use \linkid{T.perturb}. For $Q_i$ use positivity. For $Q_e$ use either
+\linkid{P.domain} or \linkid{C.startQ}. Avoid defining the event
+$\Omega$ by an inverse convention that makes a zero denominator pass
+a numerical test.
+
+\kicker{A FIRST INDEPENDENT IMPLEMENTATION}
+A short first target is \linkid{M.eigentest}. Its only direct
+prerequisite is \linkid{F.matrix}. For switching, implement
+\linkid{S.complete}, \linkid{S.uniform} and \linkid{S.transfer}
+using finite sums of masses. Their proofs need no asymptotics.
+In the deterministic part, the direct transition kernel in
+\linkid{T.transition} proves \linkid{T.paths}. The Perron argument
+\linkid{T.perron} recovers the original normalization independently
+of the subsequent kernel estimates.
+
+\clearpage
+\section*{Proof interfaces to keep separate}
+\kicker{THE TWO SAMPLING EXPERIMENTS}
+In both experiments let $\mathcal L_N$ be the full space of labelled lifts.
+For each $\Gamma\in\mathcal L_N$, a sample is drawn in a finite space
+depending on $\Gamma$. Store the graph and sample as one dependent pair.
+At fixed retained data, choose a single admissible pair only if one exists.
+The conditional count gives the inequality
+\[
+ c\,\P(J)\ \le\
+ \sum_{\Gamma\in\mathcal L_N}\P(\Gamma)\mathbf1_J(\Gamma)
+       K_\Gamma(C(\Gamma))\ \le\ \delta .
+\]
+All three quantities refer to the same joint experiment. Useful choices
+of the two parameters are shown below. Here $K$ is the constant of
+\linkid{R.cancel} and $t_R=\lfloor\lceil L^6\rceil/(K L^3)\rfloor$.
+\begin{center}
+\begin{tabular*}{.99\linewidth}{@{}l@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textsf{Bad event}&\textsf{Detection}&\textsf{Return bound}&\textsf{Final union}\\
+\midrule
+$J_e$ & $1/2$ & $1/t_R!$ & directed types\\
+$J_{xy\omega}$ & $1/2$ & $4e^{-c' L^4}+1/\lceil L\rceil!$ & pairs and codes\\
+\bottomrule
+\end{tabular*}
+\end{center}
+In the second row the erased record fixes the walk code and outgoing
+slots. Its target predicate recomputes the canonical code, $Q^\sigma$
+and the new comparison graph. The estimates of \linkid{G.diagonal}
+and \linkid{G.offdiag} concern the unrestricted permutation, while
+\linkid{G.return} is an implication under return to the bad event.
+
+\kicker{WHERE THE IMPROVED RESIDUAL ENTERS}
+The general collar comparison gives
+$O(\varepsilon+r\rho+\beta^{2r})$ with $\rho=|R(Q,z)|_\infty$.
+For \linkid{B.original} and \linkid{B.effective}, keep
+$\rho\le C_R\varepsilon/L^3$ in the hypotheses, as used by the
+Green's function improvement. This yields $r\rho=O(\varepsilon/L^2)$.
+The operator remainder for $H^\sigma$ is
+$O(\varphi+\mu^2\varepsilon^2)$. Passing to an entry of the full
+inverse via the slot equation gives the separate bound
+$O(\varphi+\mu^{5/2}\varepsilon^2)$. The choice of $\fa$ absorbs both.
+
+\kicker{THE INDUCTION INVARIANT}
+At step $k$ store the assertions at all $j\le k$, namely
+$\Omega_{K_0/L}(z_j)$ and $\rho(z_j)\le C_R\varepsilon(z_j)L^{-3}$.
+Carry the actual function $t\mapsto Q(E+\mathrm i t)$ as the path,
+with the witnesses for nonzero denominators from \linkid{C.transport}.
+The inductive step takes the earlier prefix and excludes
+$\mathcal E(z_k)$. This ordering prevents any use of the next
+stability conclusion in its own hypotheses. The bound $K_0/L$ provides
+room for the last interpolation to $\Omega_{1/2}$.
+
+\clearpage
+\phantomsection\label{crosswalk}
+\pdfbookmark[1]{Source label crosswalk}{originallabels}
+\markboth{Source label crosswalk}{}
+\section*{Source label crosswalk}
+Each row identifies a labelled statement in the supplied manuscript.
+The links give its counterpart or the sequence of results used in its
+place. The line numbers refer to the original source.
+\par
+\begingroup\small
+\renewcommand{\arraystretch}{1.07}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{}rl@{\extracolsep{\fill}}l@{}}
+\toprule
+\textsf{Line}&\textsf{Original label}&\textsf{Blueprint declarations}\\
+\midrule
+882&\texttt{def:barOmega}&\linkid{F.geometry}\\
+900&\texttt{thm.main.intro}&\linkid{M.local} \linkid{M.power}\\
+934&\texttt{thm.delocalization.intro}&\linkid{M.delocalization}\\
+1033&\texttt{def:empirical-Q-p}&\linkid{F.coordinates} \linkid{F.empirical}\\
+1443&\texttt{prop:structure}&\linkid{F.collision} \linkid{F.cycles} \linkid{F.typical}\\
+1537&\texttt{lem:NB-Dyson-existence}&\linkid{T.dyson} \linkid{T.regularity}\\
+1613&\texttt{def:NB-bulk-edge-cusp}&\linkid{T.regularity} \linkid{T.zero}\\
+1636&\texttt{lem:NB-Dyson-regularity}&\linkid{T.regularity}\\
+1680&\texttt{lem.stability2}&\linkid{T.stability} \linkid{C.balance} \linkid{C.stable}\\
+1844&\texttt{greentree}&\linkid{T.cover}\\
+1970&\texttt{pro.largest-eigenvalue}&\linkid{T.transition} \linkid{T.perron}\\
+2090&\texttt{def:PF-path-weight}&\linkid{T.perron}\\
+2149&\texttt{pro.path-weight-decay}&\linkid{T.paths} \linkid{T.perron}\\
+2241&\texttt{def.deficit}&\linkid{T.extension}\\
+2276&\texttt{def.tree-extension}&\linkid{T.extension} \linkid{T.schur}\\
+2305&\texttt{p:tree-extension-bound}&\linkid{T.moments} \linkid{T.bound}\\
+2459&\texttt{def:ext}&\linkid{T.extension}\\
+2535&\texttt{p:subgraph}&\linkid{T.convolution} \linkid{T.perturb} \linkid{T.zchange}\\
+2560&\texttt{p:fixpoint}&\linkid{T.fixed}\\
+2586&\texttt{p:localization}&\linkid{T.collar} \linkid{T.cut} \linkid{T.localization}\\
+2638&\texttt{def:parameters}&\linkid{P.scales} \linkid{P.size} \linkid{P.bounds} \linkid{P.order}\\
+2774&\texttt{thm.main}&\linkid{M.replace} \linkid{M.quantitative}\\
+2815&\texttt{def:Omega}&\linkid{P.events}\\
+2838&\texttt{def:Omega-minus}&\linkid{P.events}\\
+2862&\texttt{prop:bootstrap-start}&\linkid{C.walk} \linkid{C.startQ} \linkid{C.start}\\
+2965&\texttt{prop:bootstrap}&\linkid{C.induct} \linkid{C.point}\\
+2980&\texttt{prop.bootstrap union}&\linkid{C.uniform}\\
+3111&\texttt{prop:residual-improvement}&\linkid{R.reduce} \linkid{R.cancel} \linkid{R.improve}\\
+3137&\texttt{prop:green-improvement}&\linkid{G.rare} \linkid{G.improve}\\
+3397&\texttt{def:type-preserving-switching}&\linkid{S.erase} \linkid{S.complete} \linkid{S.xi}\\
+3498&\texttt{lem:conditional-rematching}&\linkid{S.uniform} \linkid{S.single} \linkid{S.collar}\\
+3565&\texttt{lem:rematching-probability-transfer}&\linkid{S.transfer}\\
+3685&\texttt{lem:green-function-switching}&\linkid{S.woodbury} \linkid{F.delete}\\
+3908&\texttt{lem:edge-defect-rematching}&\linkid{R.split} \linkid{R.cancel}\\
+4722&\texttt{def:localized-subgraph}&\linkid{B.core} \linkid{B.code}\\
+4777&\texttt{lem:localized-subgraph-properties}&\linkid{B.geometry} \linkid{B.propagation} \linkid{B.compare}\\
+5151&\texttt{lem:local-green-rematching}&\linkid{B.original} \linkid{B.split} \linkid{B.effective}\\
+5831&\texttt{lem:averaged-boundary-weights}&\linkid{G.population} \linkid{G.mean}\\
+\bottomrule
+\end{tabular*}
+\endgroup
+
+\clearpage
+\phantomsection\label{registry}
+\pdfbookmark[1]{Declaration index}{idindex}
+\markboth{Declaration index}{}
+\section*{Declaration index}
+Click an identifier or page number to open its statement. The list is
+in proof order. Each identifier is stable under renumbering.
+\begingroup\small
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{.226\linewidth}p{.11\linewidth}p{.54\linewidth}r@{}}
+\toprule \textsf{Identifier}&\textsf{Kind}&\textsf{Statement}&\textsf{Page}\\\midrule
+\endfirsthead
+\toprule \textsf{Identifier}&\textsf{Kind}&\textsf{Statement}&\textsf{Page}\\\midrule
+\endhead
+\bottomrule\endfoot
+\linkid{F.model}&Def.&Uniform lift space&\pageref{bp:F.model}\\
+\linkid{F.reveal}&Lemma&Fibre bijections and partial specifications&\pageref{bp:F.reveal}\\
+\linkid{F.spectral}&Def.&Energies, norms and probability bounds&\pageref{bp:F.spectral}\\
+\linkid{F.tail}&Lemma&Finite unions with a prescribed exponent&\pageref{bp:F.tail}\\
+\linkid{F.geometry}&Def.&Induced balls and the conditioning event&\pageref{bp:F.geometry}\\
+\linkid{F.excess}&Lemma&Radius and excess&\pageref{bp:F.excess}\\
+\linkid{F.collision}&Lemma&Two collisions in one exploration&\pageref{bp:F.collision}\\
+\linkid{F.cycles}&Lemma&Disjoint short cycles&\pageref{bp:F.cycles}\\
+\linkid{F.typical}&Prop.&Probability of the geometry event&\pageref{bp:F.typical}\\
+\linkid{F.matrix}&Lemma&Resolvent calculus and norm conventions&\pageref{bp:F.matrix}\\
+\linkid{F.coordinates}&Def.&Empirical vertex, pair and directed coordinates&\pageref{bp:F.coordinates}\\
+\linkid{F.empirical}&Lemma&Reversal and exact reconstruction&\pageref{bp:F.empirical}\\
+\linkid{F.delete}&Lemma&Deletion and compression&\pageref{bp:F.delete}\\
+\addlinespace[4pt]
+\linkid{T.dyson}&Def.&Directed and vertex coordinates&\pageref{bp:T.dyson}\\
+\linkid{T.regularity}&\textcolor{inputcolor}{Input}&Dyson solution and regular set&\pageref{bp:T.regularity}\\
+\linkid{T.identity}&Lemma&Reciprocity and exact linearization&\pageref{bp:T.identity}\\
+\linkid{T.nonzero}&Lemma&Safe denominators on the bounded domain&\pageref{bp:T.nonzero}\\
+\linkid{T.stability}&\textcolor{inputcolor}{Input}&Stability with a selected branch&\pageref{bp:T.stability}\\
+\linkid{T.zero}&Lemma&The regular origin is a bulk point&\pageref{bp:T.zero}\\
+\linkid{T.extension}&Def.&Missing directions and extensions&\pageref{bp:T.extension}\\
+\linkid{T.cover}&Lemma&Physical cover entries&\pageref{bp:T.cover}\\
+\linkid{T.schur}&Lemma&Exact compression&\pageref{bp:T.schur}\\
+\linkid{T.variation}&Lemma&Variation of the physical solution&\pageref{bp:T.variation}\\
+\linkid{T.transition}&Lemma&A finite transition normalization&\pageref{bp:T.transition}\\
+\linkid{T.paths}&Lemma&Exponential decay and stopped sums&\pageref{bp:T.paths}\\
+\linkid{T.perron}&Lemma&Perron normalization in the original notation&\pageref{bp:T.perron}\\
+\linkid{T.kernel}&Def.&Positive path kernel&\pageref{bp:T.kernel}\\
+\linkid{T.moments}&Lemma&Multiplicity, moments and square sums&\pageref{bp:T.moments}\\
+\linkid{T.bound}&Prop.&The physical kernel and its imaginary part&\pageref{bp:T.bound}\\
+\linkid{T.convolution}&Lemma&Boundary convolution&\pageref{bp:T.convolution}\\
+\linkid{T.perturb}&Prop.&Uniform perturbation for two weights&\pageref{bp:T.perturb}\\
+\linkid{T.zchange}&Lemma&Moving both arguments&\pageref{bp:T.zchange}\\
+\linkid{T.fixed}&Lemma&Tree root and exposed cavity&\pageref{bp:T.fixed}\\
+\linkid{T.collar}&Lemma&Removing singly attached trees&\pageref{bp:T.collar}\\
+\linkid{T.cut}&Lemma&One remote cut&\pageref{bp:T.cut}\\
+\linkid{T.localization}&Prop.&Localization to a two-point neighbourhood&\pageref{bp:T.localization}\\
+\addlinespace[4pt]
+\linkid{P.scales}&Def.&Parameter order and error functions&\pageref{bp:P.scales}\\
+\linkid{P.size}&Lemma&Radii and sample budgets&\pageref{bp:P.size}\\
+\linkid{P.cross}&Lemma&The two crossover estimates&\pageref{bp:P.cross}\\
+\linkid{P.bounds}&Lemma&Uniform error budget&\pageref{bp:P.bounds}\\
+\linkid{P.order}&Lemma&Vertical order and short steps&\pageref{bp:P.order}\\
+\linkid{P.balls}&Lemma&Two-centre geometry&\pageref{bp:P.balls}\\
+\linkid{P.events}&Def.&The bootstrap predicates&\pageref{bp:P.events}\\
+\linkid{P.domain}&Lemma&Safe evaluation in the bounded region&\pageref{bp:P.domain}\\
+\addlinespace[4pt]
+\linkid{S.erase}&Def.&Labelled groups and retained data&\pageref{bp:S.erase}\\
+\linkid{S.complete}&Lemma&Completion bijection&\pageref{bp:S.complete}\\
+\linkid{S.uniform}&Lemma&Conditional uniformity&\pageref{bp:S.uniform}\\
+\linkid{S.transfer}&Lemma&Probability transfer&\pageref{bp:S.transfer}\\
+\linkid{S.single}&Lemma&Single type&\pageref{bp:S.single}\\
+\linkid{S.protocol}&Def.&Sampling outside a prescribed collar&\pageref{bp:S.protocol}\\
+\linkid{S.collar}&Lemma&Invariance of the collar experiment&\pageref{bp:S.collar}\\
+\linkid{S.variance}&Lemma&Variance of a subset mean&\pageref{bp:S.variance}\\
+\linkid{S.increments}&Lemma&Bounded increments on a finite space&\pageref{bp:S.increments}\\
+\linkid{S.hoeffding}&Lemma&Complex concentration&\pageref{bp:S.hoeffding}\\
+\linkid{S.fixed}&Lemma&Fixed points and fixed distinguished edges&\pageref{bp:S.fixed}\\
+\linkid{S.xi}&Def.&Switching matrix&\pageref{bp:S.xi}\\
+\linkid{S.woodbury}&Lemma&Green's function under rematching&\pageref{bp:S.woodbury}\\
+\addlinespace[4pt]
+\linkid{R.vertex}&Lemma&Empirical denominators&\pageref{bp:R.vertex}\\
+\linkid{R.data}&Def.&Fiber averages and two-site defects&\pageref{bp:R.data}\\
+\linkid{R.entries}&Lemma&Entry bounds and fluctuations on tree neighbourhoods&\pageref{bp:R.entries}\\
+\linkid{R.defect}&Lemma&Exact signed defect identity&\pageref{bp:R.defect}\\
+\linkid{R.reduce}&Lemma&Reduction and pointwise defect bounds&\pageref{bp:R.reduce}\\
+\linkid{R.pair}&Lemma&Two-site inverse and sign of the excess coupling&\pageref{bp:R.pair}\\
+\linkid{R.sample}&Def.&Separated sample&\pageref{bp:R.sample}\\
+\linkid{R.split}&Lemma&Decomposition after rematching&\pageref{bp:R.split}\\
+\linkid{R.cancel}&Lemma&Defect on a rematched pair&\pageref{bp:R.cancel}\\
+\linkid{R.ward}&Lemma&Ward bound for a full lift&\pageref{bp:R.ward}\\
+\linkid{R.cross}&Lemma&Interaction of two sampled pairs&\pageref{bp:R.cross}\\
+\linkid{R.bad}&Def.&Violation and detection events&\pageref{bp:R.bad}\\
+\linkid{R.detect}&Lemma&Detection on every violating lift&\pageref{bp:R.detect}\\
+\linkid{R.rare}&Lemma&Rarity on every detected sample&\pageref{bp:R.rare}\\
+\linkid{R.improve}&Prop.&Improvement of the Dyson residual&\pageref{bp:R.improve}\\
+\addlinespace[4pt]
+\linkid{B.core}&Def.&Core, collar and ordered boundary slots&\pageref{bp:B.core}\\
+\linkid{B.code}&Lemma&Coding by prescribed walks&\pageref{bp:B.code}\\
+\linkid{B.geometry}&Lemma&Ambient balls with only trees outside the collar&\pageref{bp:B.geometry}\\
+\linkid{B.propagation}&Lemma&Propagation from the slots&\pageref{bp:B.propagation}\\
+\linkid{B.compare}&Lemma&Comparison with the models in the good event&\pageref{bp:B.compare}\\
+\linkid{B.data}&Def.&Sampled pairs and boundary matrices&\pageref{bp:B.data}\\
+\linkid{B.identity}&Lemma&Exact equation on the original interior&\pageref{bp:B.identity}\\
+\linkid{B.donor}&Lemma&Data from one donor edge&\pageref{bp:B.donor}\\
+\linkid{B.inverse}&Lemma&Two inverse estimates&\pageref{bp:B.inverse}\\
+\linkid{B.original}&Lemma&Original effective energy&\pageref{bp:B.original}\\
+\linkid{B.separated}&Def.&Separation assumptions&\pageref{bp:B.separated}\\
+\linkid{B.split}&Lemma&Decomposition on the exterior&\pageref{bp:B.split}\\
+\linkid{B.effective}&Lemma&Effective boundary matrix for every permutation&\pageref{bp:B.effective}\\
+\linkid{B.leading}&Prop.&Leading error with fixed coefficients&\pageref{bp:B.leading}\\
+\addlinespace[4pt]
+\linkid{G.population}&Def.&Truncated donor population&\pageref{bp:G.population}\\
+\linkid{G.mean}&Lemma&Signed average and residual&\pageref{bp:G.mean}\\
+\linkid{G.bad}&Def.&Bad pair with a prescribed witness&\pageref{bp:G.bad}\\
+\linkid{G.sample}&Def.&Samples that detect a bad pair&\pageref{bp:G.sample}\\
+\linkid{G.draw}&Lemma&Comparison with independent draws&\pageref{bp:G.draw}\\
+\linkid{G.cross}&Lemma&Ward estimate with a fixed collar&\pageref{bp:G.cross}\\
+\linkid{G.detect}&Lemma&Uniform detection&\pageref{bp:G.detect}\\
+\linkid{G.freeze}&Lemma&Variation of empirical weights&\pageref{bp:G.freeze}\\
+\linkid{G.return}&Lemma&Comparison on return to the prescribed witness&\pageref{bp:G.return}\\
+\linkid{G.diagonal}&Lemma&Concentration of the diagonal sum&\pageref{bp:G.diagonal}\\
+\linkid{G.offdiag}&Lemma&Few unchanged stubs&\pageref{bp:G.offdiag}\\
+\linkid{G.rare}&Lemma&Return probability&\pageref{bp:G.rare}\\
+\linkid{G.improve}&Prop.&Improvement simultaneously over all pairs&\pageref{bp:G.improve}\\
+\addlinespace[4pt]
+\linkid{C.walk}&Lemma&Matching short walks&\pageref{bp:C.walk}\\
+\linkid{C.startQ}&Lemma&Averaging at large modulus&\pageref{bp:C.startQ}\\
+\linkid{C.start}&Prop.&Strong initial bounds&\pageref{bp:C.start}\\
+\linkid{C.ward}&Lemma&Short step for the full inverse&\pageref{bp:C.ward}\\
+\linkid{C.transport}&Lemma&Short step for all tests&\pageref{bp:C.transport}\\
+\linkid{C.balance}&Lemma&Exact bipartite balance&\pageref{bp:C.balance}\\
+\linkid{C.failure}&Def.&Failed improvement at a deterministic point&\pageref{bp:C.failure}\\
+\linkid{C.prob}&Lemma&One-point failure probability&\pageref{bp:C.prob}\\
+\linkid{C.path}&Lemma&A residual bound along the full segment&\pageref{bp:C.path}\\
+\linkid{C.stable}&Lemma&Stability with a residual gain&\pageref{bp:C.stable}\\
+\linkid{C.induct}&Prop.&Induction on a vertical list&\pageref{bp:C.induct}\\
+\linkid{C.point}&Cor.&Pointwise bootstrap&\pageref{bp:C.point}\\
+\linkid{C.uniform}&Thm.&Uniform continuation&\pageref{bp:C.uniform}\\
+\addlinespace[4pt]
+\linkid{M.local}&Def.&Physical local comparison&\pageref{bp:M.local}\\
+\linkid{M.replace}&Lemma&Changing the weight in the final comparison&\pageref{bp:M.replace}\\
+\linkid{M.quantitative}&Thm.&Quantitative local law&\pageref{bp:M.quantitative}\\
+\linkid{M.power}&Cor.&Power form of the local law&\pageref{bp:M.power}\\
+\linkid{M.eigentest}&Lemma&A diagonal test for an entire eigenspace&\pageref{bp:M.eigentest}\\
+\linkid{M.delocalization}&Thm.&Complete eigenvector delocalization&\pageref{bp:M.delocalization}\\
+\linkid{M.full}&Cor.&What the full lift law gives&\pageref{bp:M.full}\\
+\end{longtable}
+\endgroup
+\end{document}

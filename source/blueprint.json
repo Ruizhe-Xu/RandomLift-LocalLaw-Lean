@@ -1,0 +1,2152 @@
+{
+  "blueprint_sha256": "0f1b1cddd56f62e56ce27c56e4d4013c6ab4d09e96434952d131e04d87c63764",
+  "external_inputs": [
+    "T.regularity",
+    "T.stability"
+  ],
+  "nodes": [
+    {
+      "id": "F.model",
+      "title": "Uniform lift space",
+      "kind": "definition",
+      "pdf_page": 3,
+      "uses": [],
+      "modules": [
+        "RandomLift.Model"
+      ],
+      "notes": "The fibre is `Fin N`, indexed from zero. Uniform probabilities are ratios of finite cardinalities."
+    },
+    {
+      "id": "F.reveal",
+      "title": "Fibre bijections and partial specifications",
+      "kind": "lemma",
+      "pdf_page": 3,
+      "uses": [
+        "F.model"
+      ],
+      "modules": [
+        "RandomLift.Model",
+        "RandomLift.Revelation"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "F.spectral",
+      "title": "Energies, norms and probability bounds",
+      "kind": "definition",
+      "pdf_page": 3,
+      "uses": [
+        "F.model"
+      ],
+      "modules": [
+        "RandomLift.Full.Spectrum",
+        "RandomLift.Scale",
+        "RandomLift.Resolvent",
+        "RandomLift.Blocks",
+        "RandomLift.Full.Rematch",
+        "RandomLift.Uniform"
+      ],
+      "notes": "Separate modules define the energy domain, maxima with value zero on the empty set, and matrix norms. Asymptotic bounds use explicit constants, finite inequalities and eventual statements."
+    },
+    {
+      "id": "F.tail",
+      "title": "Finite unions with a prescribed exponent",
+      "kind": "lemma",
+      "pdf_page": 3,
+      "uses": [
+        "F.spectral"
+      ],
+      "modules": [
+        "RandomLift.Uniform",
+        "RandomLift.Paper.Counting",
+        "RandomLift.Paper.Asymptotic"
+      ],
+      "notes": "The proof counts labels and grid points and accounts for conditioning directly on each finite sample space. It introduces no general class of negligible events."
+    },
+    {
+      "id": "F.geometry",
+      "title": "Induced balls and the conditioning event",
+      "kind": "definition",
+      "pdf_page": 4,
+      "uses": [
+        "F.model",
+        "F.spectral"
+      ],
+      "modules": [
+        "RandomLift.Geometry",
+        "RandomLift.Full.GeometryRate",
+        "RandomLift.Uniform",
+        "RandomLift.Paper.Asymptotic"
+      ],
+      "notes": "Membership in a ball requires reachability and a distance bound. Deleting at most one edge must leave a forest."
+    },
+    {
+      "id": "F.excess",
+      "title": "Radius and excess",
+      "kind": "lemma",
+      "pdf_page": 4,
+      "uses": [
+        "F.geometry"
+      ],
+      "modules": [
+        "RandomLift.Geometry"
+      ],
+      "notes": "The excess formula works for any spanning tree. The one-cycle criterion uses edge deletion and avoids counting cycles modulo rotation and reversal."
+    },
+    {
+      "id": "F.collision",
+      "title": "Two collisions in one exploration",
+      "kind": "lemma",
+      "pdf_page": 4,
+      "uses": [
+        "F.reveal",
+        "F.excess"
+      ],
+      "modules": [
+        "RandomLift.Exposure",
+        "RandomLift.Typical",
+        "RandomLift.Full.GeometryRate"
+      ],
+      "notes": "Adaptive exposure gives the finite bound `multiple_bound`. The estimate for the full geometric error supplies the required power of $N$."
+    },
+    {
+      "id": "F.cycles",
+      "title": "Disjoint short cycles",
+      "kind": "lemma",
+      "pdf_page": 4,
+      "uses": [
+        "F.reveal",
+        "F.excess"
+      ],
+      "modules": [
+        "RandomLift.Exposure",
+        "RandomLift.Typical"
+      ],
+      "notes": "The proof counts separated centres of balls containing cycles and controls collisions by exploring from several sources. It omits the expectation formula for ordered disjoint short cycles."
+    },
+    {
+      "id": "F.typical",
+      "title": "Probability of the geometry event",
+      "kind": "proposition",
+      "pdf_page": 5,
+      "uses": [
+        "F.collision",
+        "F.cycles",
+        "F.excess",
+        "F.geometry"
+      ],
+      "modules": [
+        "RandomLift.Typical",
+        "RandomLift.Full.GeometryRate"
+      ],
+      "notes": "Counting separated centres gives `Exposure.typical`, including a power bound on geometric failure and a lower bound of $1/2$ on success."
+    },
+    {
+      "id": "F.matrix",
+      "title": "Resolvent calculus and norm conventions",
+      "kind": "lemma",
+      "pdf_page": 5,
+      "uses": [
+        "F.spectral"
+      ],
+      "modules": [
+        "RandomLift.Resolvent",
+        "RandomLift.Blocks",
+        "RandomLift.Full.Rematch"
+      ],
+      "notes": "Finite complex matrix identities give the Green's function operator bound as a squared norm inequality for every vector."
+    },
+    {
+      "id": "F.coordinates",
+      "title": "Empirical vertex, pair and directed coordinates",
+      "kind": "definition",
+      "pdf_page": 5,
+      "uses": [
+        "F.model",
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Empirical"
+      ],
+      "notes": "Directed edges use two vertex indices, with zero entries on nonedges. Vertex coordinates use one index."
+    },
+    {
+      "id": "F.empirical",
+      "title": "Reversal and exact reconstruction",
+      "kind": "lemma",
+      "pdf_page": 6,
+      "uses": [
+        "F.coordinates",
+        "F.reveal",
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Empirical"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "F.delete",
+      "title": "Deletion and compression",
+      "kind": "lemma",
+      "pdf_page": 6,
+      "uses": [
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Resolvent",
+        "RandomLift.Blocks",
+        "RandomLift.Full.Baseline"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "T.dyson",
+      "title": "Directed and vertex coordinates",
+      "kind": "definition",
+      "pdf_page": 7,
+      "uses": [
+        "F.model",
+        "F.spectral"
+      ],
+      "modules": [
+        "RandomLift.Local",
+        "RandomLift.Full.Typed",
+        "RandomLift.Empirical",
+        "RandomLift.Algebra",
+        "RandomLift.Full.Consequences"
+      ],
+      "notes": "The directed edge set defines successors. Summing over successors implements the nonbacktracking matrix."
+    },
+    {
+      "id": "T.regularity",
+      "title": "Dyson solution and regular set",
+      "kind": "assumption",
+      "pdf_page": 7,
+      "uses": [
+        "T.dyson"
+      ],
+      "modules": [
+        "RandomLift.Local",
+        "RandomLift.Full.RegularDomain",
+        "RandomLift.Full.DomainInputs",
+        "RandomLift.Scale"
+      ],
+      "notes": "**External input.** `Physical`, `RegularPoint` and `Regular` supply the required equations and bounds. The singular set, edges and cusps are supplied separately. The measure representation and classification of singularities remain external."
+    },
+    {
+      "id": "T.identity",
+      "title": "Reciprocity and exact linearization",
+      "kind": "lemma",
+      "pdf_page": 7,
+      "uses": [
+        "T.regularity"
+      ],
+      "modules": [
+        "RandomLift.Algebra",
+        "RandomLift.Empirical"
+      ],
+      "notes": "The proof establishes reciprocity, residual differences and linearization coordinate by coordinate."
+    },
+    {
+      "id": "T.nonzero",
+      "title": "Safe denominators on the bounded domain",
+      "kind": "lemma",
+      "pdf_page": 8,
+      "uses": [
+        "T.identity",
+        "T.regularity"
+      ],
+      "modules": [
+        "RandomLift.Algebra",
+        "RandomLift.Local",
+        "RandomLift.Full.Change",
+        "RandomLift.Full.Regularity",
+        "RandomLift.Full.Transport",
+        "RandomLift.Full.RemoteBudget"
+      ],
+      "notes": "The proof controls empirical coordinates, reconstruction denominators and two-by-two determinants at their points of use. It omits a general comparison theorem for all nearby weights."
+    },
+    {
+      "id": "T.stability",
+      "title": "Stability with a selected branch",
+      "kind": "assumption",
+      "pdf_page": 8,
+      "uses": [
+        "T.regularity"
+      ],
+      "modules": [
+        "RandomLift.Paper.BoundedStability",
+        "RandomLift.Full.Stability",
+        "RandomLift.Empirical"
+      ],
+      "notes": "**External input.** Stability on a bounded domain applies to a continuous, balanced branch. Contraction handles the exterior, and `empirical_stability` verifies the path and balance conditions for the empirical solution."
+    },
+    {
+      "id": "T.zero",
+      "title": "The regular origin is a bulk point",
+      "kind": "lemma",
+      "pdf_page": 8,
+      "uses": [
+        "T.regularity"
+      ],
+      "modules": [
+        "RandomLift.Full.Typed",
+        "RandomLift.Tree"
+      ],
+      "notes": "On the imaginary axis the real part vanishes. A modulus lower bound and the boundary limit imply positivity of the limiting imaginary part. Identifying a bulk point still requires the external density interpretation."
+    },
+    {
+      "id": "T.extension",
+      "title": "Missing directions and extensions",
+      "kind": "definition",
+      "pdf_page": 8,
+      "uses": [
+        "T.dyson"
+      ],
+      "modules": [
+        "RandomLift.Tree",
+        "RandomLift.Local",
+        "RandomLift.Full.Filled",
+        "RandomLift.Full.Padding",
+        "RandomLift.Full.CollarReturn"
+      ],
+      "notes": "The finite operator fills missing directions and leaves an isolated block on exterior vertices. The construction omits the infinite extension tree."
+    },
+    {
+      "id": "T.cover",
+      "title": "Physical cover entries",
+      "kind": "lemma",
+      "pdf_page": 9,
+      "uses": [
+        "T.extension",
+        "T.regularity",
+        "F.matrix",
+        "F.model"
+      ],
+      "modules": [
+        "RandomLift.Full.TreeEntry",
+        "RandomLift.Full.ForestFrame",
+        "RandomLift.Full.DirectStart"
+      ],
+      "notes": "Finite forest path products and finite tree column equations replace the Green operator on the infinite universal cover."
+    },
+    {
+      "id": "T.schur",
+      "title": "Exact compression",
+      "kind": "lemma",
+      "pdf_page": 9,
+      "uses": [
+        "T.cover",
+        "T.extension",
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Full.TreeEntry",
+        "RandomLift.Full.ForestFrame",
+        "RandomLift.Full.Filled",
+        "RandomLift.Blocks"
+      ],
+      "notes": "The proof verifies finite tree inverse entries directly and proves the finite block Schur complement separately. It omits the infinite extension compression identity."
+    },
+    {
+      "id": "T.variation",
+      "title": "Variation of the physical solution",
+      "kind": "lemma",
+      "pdf_page": 9,
+      "uses": [
+        "T.cover",
+        "T.regularity"
+      ],
+      "modules": [
+        "RandomLift.Tree",
+        "RandomLift.Full.Typed",
+        "RandomLift.Full.Change"
+      ],
+      "notes": "The finite Dyson equations and an overlap estimate for imaginary parts yield the variation bound without an integral representation."
+    },
+    {
+      "id": "T.transition",
+      "title": "A finite transition normalization",
+      "kind": "lemma",
+      "pdf_page": 9,
+      "uses": [
+        "T.regularity",
+        "F.model"
+      ],
+      "modules": [
+        "RandomLift.Tree",
+        "RandomLift.Full.Typed",
+        "RandomLift.Full.RegularDomain"
+      ],
+      "notes": "Imaginary parts normalize the transitions. The spectral bound applies to any nonzero eigenvector. Successor counts and regularity control the transition probabilities."
+    },
+    {
+      "id": "T.paths",
+      "title": "Exponential decay and stopped sums",
+      "kind": "lemma",
+      "pdf_page": 10,
+      "uses": [
+        "T.transition",
+        "T.identity",
+        "T.cover",
+        "T.extension"
+      ],
+      "modules": [
+        "RandomLift.Tree",
+        "RandomLift.Full.Typed",
+        "RandomLift.Full.ForestFrame",
+        "RandomLift.Full.Decay",
+        "RandomLift.Full.Total"
+      ],
+      "notes": "Finite successor lists and level expansions give decay, level mass and stopped mass estimates. The forest formula and a one-cycle update control row square sums."
+    },
+    {
+      "id": "T.perron",
+      "title": "Perron normalization in the original notation",
+      "kind": "lemma",
+      "pdf_page": 10,
+      "uses": [
+        "T.transition",
+        "T.paths",
+        "F.model"
+      ],
+      "modules": [
+        "RandomLift.Tree",
+        "RandomLift.Full.RegularDomain",
+        "RandomLift.Full.Decay"
+      ],
+      "notes": "Normalization uses imaginary parts and stochastic transitions. The proof omits existence of a positive Perron eigenvector and comparisons with the original normalization."
+    },
+    {
+      "id": "T.kernel",
+      "title": "Positive path kernel",
+      "kind": "definition",
+      "pdf_page": 11,
+      "uses": [
+        "T.paths",
+        "T.extension"
+      ],
+      "modules": [
+        "RandomLift.Full.Kernel",
+        "RandomLift.Full.ForestFrame",
+        "RandomLift.Full.Cycle",
+        "RandomLift.Full.GeometryFrame",
+        "RandomLift.Full.Paths"
+      ],
+      "notes": "The majorant starts with absolute inverse entries on a forest and is updated when a cycle closes. This construction avoids summing absolute weights over all nonbacktracking walks."
+    },
+    {
+      "id": "T.moments",
+      "title": "Multiplicity, moments and square sums",
+      "kind": "lemma",
+      "pdf_page": 11,
+      "uses": [
+        "T.kernel",
+        "T.paths",
+        "T.regularity"
+      ],
+      "modules": [
+        "RandomLift.Full.ForestFrame",
+        "RandomLift.Full.Decay",
+        "RandomLift.Full.Total",
+        "RandomLift.Full.Cycle",
+        "RandomLift.Full.GeometryFrame",
+        "RandomLift.Full.Paths"
+      ],
+      "notes": "The new majorant satisfies distance decay and weighted and total row square sum bounds. The proof omits the original path multiplicity and first length moment estimates."
+    },
+    {
+      "id": "T.bound",
+      "title": "The physical kernel and its imaginary part",
+      "kind": "proposition",
+      "pdf_page": 12,
+      "uses": [
+        "T.moments",
+        "T.identity",
+        "T.schur"
+      ],
+      "modules": [
+        "RandomLift.Full.TreeEntry",
+        "RandomLift.Full.ForestFrame",
+        "RandomLift.Full.Cycle",
+        "RandomLift.Full.Paths",
+        "RandomLift.Full.Imaginary"
+      ],
+      "notes": "The path formula is exact on forests. A finite-rank update handles one cycle, and a weighted Ward identity gives the diagonal imaginary part bound needed later."
+    },
+    {
+      "id": "T.convolution",
+      "title": "Boundary convolution",
+      "kind": "lemma",
+      "pdf_page": 12,
+      "uses": [
+        "T.moments",
+        "T.paths",
+        "T.regularity"
+      ],
+      "modules": [
+        "RandomLift.Full.Median",
+        "RandomLift.Full.ForestFrame",
+        "RandomLift.Full.Kernel",
+        "RandomLift.Full.Cycle",
+        "RandomLift.Full.Paths"
+      ],
+      "notes": "Tree medians and finite sets of cut vertices control convolution. Perturbation uses the diameter scale and omits the sharper pairwise distance estimate for the original kernel."
+    },
+    {
+      "id": "T.perturb",
+      "title": "Uniform perturbation for two weights",
+      "kind": "proposition",
+      "pdf_page": 12,
+      "uses": [
+        "T.bound",
+        "T.convolution",
+        "T.moments",
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Tree",
+        "RandomLift.Full.Kernel",
+        "RandomLift.Local",
+        "RandomLift.Full.Paths",
+        "RandomLift.Full.CollarReturn"
+      ],
+      "notes": "A finite majorant gives invertibility, entry bounds and square sum bounds. Mass estimates on both sides control the effect of changing weights."
+    },
+    {
+      "id": "T.zchange",
+      "title": "Moving both arguments",
+      "kind": "lemma",
+      "pdf_page": 13,
+      "uses": [
+        "T.perturb",
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Tree",
+        "RandomLift.Full.Change",
+        "RandomLift.Full.Transport"
+      ],
+      "notes": "A finite inequality assumes weighted and unweighted row and column mass bounds for both arguments. The grid step supplies those bounds."
+    },
+    {
+      "id": "T.fixed",
+      "title": "Tree root and exposed cavity",
+      "kind": "lemma",
+      "pdf_page": 13,
+      "uses": [
+        "T.perturb",
+        "T.nonzero",
+        "T.paths",
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Tree",
+        "RandomLift.Full.CollarReturn"
+      ],
+      "notes": "The proof gives a root column error formula, explicit mass conditions and an inverse update at one slot. Branch elimination corrects the exterior diagonal residual directly."
+    },
+    {
+      "id": "T.collar",
+      "title": "Removing singly attached trees",
+      "kind": "lemma",
+      "pdf_page": 13,
+      "uses": [
+        "T.fixed",
+        "T.perturb",
+        "T.moments",
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Full.Attachment",
+        "RandomLift.Full.TrimGeometry",
+        "RandomLift.Full.AmbientRealm",
+        "RandomLift.Full.CollarReturn",
+        "RandomLift.Full.Collar"
+      ],
+      "notes": "The parent map and rank in `Trim` eliminate exterior trees. Correcting the diagonal residual gives exact equality of interior inverse entries before perturbation."
+    },
+    {
+      "id": "T.cut",
+      "title": "One remote cut",
+      "kind": "lemma",
+      "pdf_page": 14,
+      "uses": [
+        "T.perturb",
+        "T.moments",
+        "T.nonzero",
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Tree",
+        "RandomLift.Full.Decay",
+        "RandomLift.Full.RemoteCut",
+        "RandomLift.Full.ReturnGeometry"
+      ],
+      "notes": "A finite support estimate for remote deletions specializes to decay at both endpoints of one deleted edge."
+    },
+    {
+      "id": "T.localization",
+      "title": "Localization to a two-point neighbourhood",
+      "kind": "proposition",
+      "pdf_page": 14,
+      "uses": [
+        "T.collar",
+        "T.cut",
+        "T.perturb",
+        "F.geometry"
+      ],
+      "modules": [
+        "RandomLift.Full.AmbientRealm",
+        "RandomLift.Full.CollarReturn",
+        "RandomLift.Full.RemoteCut",
+        "RandomLift.Full.ReturnGeometry",
+        "RandomLift.Full.EnlargedComparison"
+      ],
+      "notes": "Near and far cases treat the common ambient ball, two-point window and enlarged neighbourhood used in the proof. The formalization omits a theorem for arbitrary containing subgraphs."
+    },
+    {
+      "id": "P.scales",
+      "title": "Parameter order and error functions",
+      "kind": "definition",
+      "pdf_page": 15,
+      "uses": [
+        "F.geometry",
+        "F.spectral",
+        "T.paths",
+        "T.regularity"
+      ],
+      "modules": [
+        "RandomLift.Scale",
+        "RandomLift.Full.Consequences",
+        "RandomLift.Full.Spectrum",
+        "RandomLift.Full.Parameters",
+        "RandomLift.Full.CollarSize"
+      ],
+      "notes": "`Canonical` fixes the finite parameter relations. The proofs `exists_parameters` and `eventually_canonical` select the parameters and establish eventual existence."
+    },
+    {
+      "id": "P.size",
+      "title": "Radii and sample budgets",
+      "kind": "lemma",
+      "pdf_page": 15,
+      "uses": [
+        "P.scales"
+      ],
+      "modules": [
+        "RandomLift.Full.Parameters",
+        "RandomLift.Full.CollarSize",
+        "RandomLift.Paper.DrawSize"
+      ],
+      "notes": "The proof treats integer rounding and the two sample budgets separately. The estimate `geometry_le_eps_sq` incorporates the comparison of geometric and tail errors."
+    },
+    {
+      "id": "P.cross",
+      "title": "The two crossover estimates",
+      "kind": "lemma",
+      "pdf_page": 15,
+      "uses": [
+        "P.scales",
+        "T.regularity"
+      ],
+      "modules": [
+        "RandomLift.Scale",
+        "RandomLift.Budget"
+      ],
+      "notes": "A pointwise bound for a general exponent passes to the maximum over the finite exceptional set."
+    },
+    {
+      "id": "P.bounds",
+      "title": "Uniform error budget",
+      "kind": "lemma",
+      "pdf_page": 16,
+      "uses": [
+        "P.cross",
+        "P.size",
+        "T.regularity"
+      ],
+      "modules": [
+        "RandomLift.Budget",
+        "RandomLift.Full.Parameters",
+        "RandomLift.Full.CollarSize"
+      ],
+      "notes": "The estimates hold eventually for any fixed positive tolerance, with constants uniform in the spectral parameter."
+    },
+    {
+      "id": "P.order",
+      "title": "Vertical order and short steps",
+      "kind": "lemma",
+      "pdf_page": 16,
+      "uses": [
+        "P.scales",
+        "T.cover",
+        "T.regularity"
+      ],
+      "modules": [
+        "RandomLift.Full.Order",
+        "RandomLift.Full.Typed",
+        "RandomLift.Full.Height",
+        "RandomLift.Full.Transport"
+      ],
+      "notes": "The proof establishes vertical monotonicity. Short steps use ratio bounds $5/4$ and $2$ and omit the sharper rate of convergence to one."
+    },
+    {
+      "id": "P.balls",
+      "title": "Two-centre geometry",
+      "kind": "lemma",
+      "pdf_page": 16,
+      "uses": [
+        "F.geometry",
+        "P.size"
+      ],
+      "modules": [
+        "RandomLift.Geometry",
+        "RandomLift.Full.Median",
+        "RandomLift.Full.PairCut"
+      ],
+      "notes": "Exterior vertices remain isolated in the full vertex set. Deleting at most two edges in distinct components yields a forest."
+    },
+    {
+      "id": "P.events",
+      "title": "The bootstrap predicates",
+      "kind": "definition",
+      "pdf_page": 17,
+      "uses": [
+        "P.scales",
+        "P.balls",
+        "F.empirical",
+        "T.extension",
+        "T.dyson"
+      ],
+      "modules": [
+        "RandomLift.Local",
+        "RandomLift.Continuation",
+        "RandomLift.Full.Consequences",
+        "RandomLift.Paper.Asymptotic"
+      ],
+      "notes": "`Omega` records invertibility, nonvanishing and error constraints. The outer sample space enforces good geometry separately."
+    },
+    {
+      "id": "P.domain",
+      "title": "Safe evaluation in the bounded region",
+      "kind": "lemma",
+      "pdf_page": 17,
+      "uses": [
+        "P.events",
+        "P.bounds",
+        "P.balls",
+        "T.nonzero",
+        "T.perturb",
+        "F.empirical"
+      ],
+      "modules": [
+        "RandomLift.Local",
+        "RandomLift.Full.Kernel",
+        "RandomLift.Full.Transport",
+        "RandomLift.Full.Sizes",
+        "RandomLift.Full.DomainInputs"
+      ],
+      "notes": "Local comparisons and short steps use reconstruction errors, nonvanishing bounds and empirical invertibility separately. The proof omits a single theorem with a twice-envelope threshold."
+    },
+    {
+      "id": "S.erase",
+      "title": "Labelled groups and retained data",
+      "kind": "definition",
+      "pdf_page": 18,
+      "uses": [
+        "F.model"
+      ],
+      "modules": [
+        "RandomLift.Full.Completions",
+        "RandomLift.Full.ArrayFiber"
+      ],
+      "notes": "Ordered arrays and their fibres of completions describe the conditional law after erasure."
+    },
+    {
+      "id": "S.complete",
+      "title": "Completion bijection",
+      "kind": "lemma",
+      "pdf_page": 18,
+      "uses": [
+        "S.erase"
+      ],
+      "modules": [
+        "RandomLift.Full.Completions",
+        "RandomLift.Full.TransportSlots",
+        "RandomLift.Full.ArrayFiber"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S.uniform",
+      "title": "Conditional uniformity",
+      "kind": "lemma",
+      "pdf_page": 19,
+      "uses": [
+        "S.complete"
+      ],
+      "modules": [
+        "RandomLift.Sampling",
+        "RandomLift.Full.Completions"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S.transfer",
+      "title": "Probability transfer",
+      "kind": "lemma",
+      "pdf_page": 19,
+      "uses": [
+        "S.uniform"
+      ],
+      "modules": [
+        "RandomLift.Sampling",
+        "RandomLift.Full.PartialTransfer"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S.single",
+      "title": "Single type",
+      "kind": "lemma",
+      "pdf_page": 19,
+      "uses": [
+        "S.uniform",
+        "F.reveal"
+      ],
+      "modules": [
+        "RandomLift.Residual",
+        "RandomLift.Population"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S.protocol",
+      "title": "Sampling outside a prescribed collar",
+      "kind": "definition",
+      "pdf_page": 19,
+      "uses": [
+        "S.erase",
+        "F.geometry",
+        "F.reveal"
+      ],
+      "modules": [
+        "RandomLift.Full.Protocol",
+        "RandomLift.Full.LegalSlots"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S.collar",
+      "title": "Invariance of the collar experiment",
+      "kind": "lemma",
+      "pdf_page": 20,
+      "uses": [
+        "S.protocol",
+        "S.uniform"
+      ],
+      "modules": [
+        "RandomLift.Full.Protocol",
+        "RandomLift.Full.LegalSlots",
+        "RandomLift.Full.ArrayCount",
+        "RandomLift.Full.RawDraw",
+        "RandomLift.Full.LegalChart"
+      ],
+      "notes": "Rematching preserves the count of legal arrays. A bijection then transfers conditional probabilities, with independent permutations for each edge type."
+    },
+    {
+      "id": "S.variance",
+      "title": "Variance of a subset mean",
+      "kind": "lemma",
+      "pdf_page": 20,
+      "uses": [],
+      "modules": [
+        "RandomLift.Population"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S.increments",
+      "title": "Bounded increments on a finite space",
+      "kind": "lemma",
+      "pdf_page": 21,
+      "uses": [],
+      "modules": [
+        "RandomLift.Full.Concentration"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S.hoeffding",
+      "title": "Complex concentration",
+      "kind": "lemma",
+      "pdf_page": 21,
+      "uses": [
+        "S.increments"
+      ],
+      "modules": [
+        "RandomLift.Full.Concentration",
+        "RandomLift.Full.SubsetConcentration"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S.fixed",
+      "title": "Fixed points and fixed distinguished edges",
+      "kind": "lemma",
+      "pdf_page": 22,
+      "uses": [],
+      "modules": [
+        "RandomLift.Sampling"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S.xi",
+      "title": "Switching matrix",
+      "kind": "definition",
+      "pdf_page": 22,
+      "uses": [
+        "S.complete"
+      ],
+      "modules": [
+        "RandomLift.Full.SlotUpdate",
+        "RandomLift.Full.Compressed",
+        "RandomLift.Full.Rematch"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S.woodbury",
+      "title": "Green's function under rematching",
+      "kind": "lemma",
+      "pdf_page": 22,
+      "uses": [
+        "S.xi",
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Blocks",
+        "RandomLift.Full.Rematch",
+        "RandomLift.Full.Compressed",
+        "RandomLift.Full.SwitchChart"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.vertex",
+      "title": "Empirical denominators",
+      "kind": "lemma",
+      "pdf_page": 23,
+      "uses": [
+        "F.empirical",
+        "T.dyson",
+        "T.regularity",
+        "P.bounds",
+        "P.events"
+      ],
+      "modules": [
+        "RandomLift.Empirical",
+        "RandomLift.Algebra",
+        "RandomLift.Residual"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.data",
+      "title": "Fiber averages and two-site defects",
+      "kind": "definition",
+      "pdf_page": 23,
+      "uses": [
+        "F.model",
+        "F.matrix",
+        "F.geometry",
+        "P.scales"
+      ],
+      "modules": [
+        "RandomLift.Residual",
+        "RandomLift.Algebra"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.entries",
+      "title": "Entry bounds and fluctuations on tree neighbourhoods",
+      "kind": "lemma",
+      "pdf_page": 23,
+      "uses": [
+        "R.data",
+        "F.empirical",
+        "T.bound",
+        "T.perturb",
+        "P.events",
+        "P.bounds",
+        "P.balls"
+      ],
+      "modules": [
+        "RandomLift.Full.TreeComparison",
+        "RandomLift.Residual",
+        "RandomLift.Full.Regularity"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.defect",
+      "title": "Exact signed defect identity",
+      "kind": "lemma",
+      "pdf_page": 24,
+      "uses": [
+        "R.vertex",
+        "R.data",
+        "F.empirical",
+        "T.dyson"
+      ],
+      "modules": [
+        "RandomLift.Algebra",
+        "RandomLift.Empirical",
+        "RandomLift.Residual"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.reduce",
+      "title": "Reduction and pointwise defect bounds",
+      "kind": "lemma",
+      "pdf_page": 24,
+      "uses": [
+        "R.defect",
+        "R.entries",
+        "P.bounds",
+        "P.events"
+      ],
+      "modules": [
+        "RandomLift.Algebra",
+        "RandomLift.Residual",
+        "RandomLift.Full.Regularity"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.pair",
+      "title": "Two-site inverse and sign of the excess coupling",
+      "kind": "lemma",
+      "pdf_page": 24,
+      "uses": [
+        "R.reduce",
+        "R.vertex",
+        "R.entries",
+        "T.identity",
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Algebra",
+        "RandomLift.Full.Regularity",
+        "RandomLift.Full.Improvement",
+        "RandomLift.Full.PairControl"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.sample",
+      "title": "Separated sample",
+      "kind": "definition",
+      "pdf_page": 25,
+      "uses": [
+        "R.data",
+        "S.single",
+        "P.scales"
+      ],
+      "modules": [
+        "RandomLift.Residual",
+        "RandomLift.Full.Rematch",
+        "RandomLift.Full.Improvement"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.split",
+      "title": "Decomposition after rematching",
+      "kind": "lemma",
+      "pdf_page": 25,
+      "uses": [
+        "R.pair",
+        "R.sample",
+        "S.woodbury",
+        "P.bounds"
+      ],
+      "modules": [
+        "RandomLift.Blocks",
+        "RandomLift.Full.Rematch",
+        "RandomLift.Full.Improvement"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.cancel",
+      "title": "Defect on a rematched pair",
+      "kind": "lemma",
+      "pdf_page": 25,
+      "uses": [
+        "R.split",
+        "R.data",
+        "P.bounds"
+      ],
+      "modules": [
+        "RandomLift.Algebra",
+        "RandomLift.Blocks",
+        "RandomLift.Full.Improvement"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.ward",
+      "title": "Ward bound for a full lift",
+      "kind": "lemma",
+      "pdf_page": 26,
+      "uses": [
+        "R.vertex",
+        "F.matrix",
+        "F.empirical"
+      ],
+      "modules": [
+        "RandomLift.Resolvent",
+        "RandomLift.Full.Improvement"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.cross",
+      "title": "Interaction of two sampled pairs",
+      "kind": "lemma",
+      "pdf_page": 26,
+      "uses": [
+        "R.sample",
+        "R.ward",
+        "P.scales"
+      ],
+      "modules": [
+        "RandomLift.Population",
+        "RandomLift.Full.Rematch",
+        "RandomLift.Full.Improvement"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.bad",
+      "title": "Violation and detection events",
+      "kind": "definition",
+      "pdf_page": 26,
+      "uses": [
+        "R.sample",
+        "P.events"
+      ],
+      "modules": [
+        "RandomLift.Full.Improvement",
+        "RandomLift.Continuation"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.detect",
+      "title": "Detection on every violating lift",
+      "kind": "lemma",
+      "pdf_page": 27,
+      "uses": [
+        "R.bad",
+        "R.reduce",
+        "R.cross",
+        "R.entries",
+        "S.variance",
+        "P.bounds"
+      ],
+      "modules": [
+        "RandomLift.Population",
+        "RandomLift.Full.Improvement"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.rare",
+      "title": "Rarity on every detected sample",
+      "kind": "lemma",
+      "pdf_page": 27,
+      "uses": [
+        "R.bad",
+        "R.cancel",
+        "S.fixed",
+        "P.bounds"
+      ],
+      "modules": [
+        "RandomLift.Residual",
+        "RandomLift.Sampling",
+        "RandomLift.Full.Improvement",
+        "RandomLift.Full.Witnesses"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "R.improve",
+      "title": "Improvement of the Dyson residual",
+      "kind": "proposition",
+      "pdf_page": 27,
+      "uses": [
+        "R.detect",
+        "R.rare",
+        "R.reduce",
+        "S.single",
+        "S.uniform",
+        "S.transfer",
+        "P.bounds"
+      ],
+      "modules": [
+        "RandomLift.Full.Improvement",
+        "RandomLift.Full.Regularity",
+        "RandomLift.Full.ResidualScales",
+        "RandomLift.Full.ResidualReady",
+        "RandomLift.Full.Preparation",
+        "RandomLift.Paper.Asymptotic"
+      ],
+      "notes": "The threshold in `residual_probability` is $ε/(2L^3)$."
+    },
+    {
+      "id": "B.core",
+      "title": "Core, collar and ordered boundary slots",
+      "kind": "definition",
+      "pdf_page": 28,
+      "uses": [
+        "F.model",
+        "F.geometry",
+        "P.scales",
+        "T.extension"
+      ],
+      "modules": [
+        "RandomLift.Full.Core",
+        "RandomLift.Full.Protocol",
+        "RandomLift.Full.LegalSlots"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "B.code",
+      "title": "Coding by prescribed walks",
+      "kind": "lemma",
+      "pdf_page": 28,
+      "uses": [
+        "B.core",
+        "F.reveal",
+        "F.excess",
+        "S.collar"
+      ],
+      "modules": [
+        "RandomLift.Full.Core",
+        "RandomLift.Full.StubCount",
+        "RandomLift.Paper.Drawings"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "B.geometry",
+      "title": "Ambient balls with only trees outside the collar",
+      "kind": "lemma",
+      "pdf_page": 29,
+      "uses": [
+        "B.core",
+        "B.code",
+        "F.geometry",
+        "F.excess",
+        "P.scales",
+        "P.size"
+      ],
+      "modules": [
+        "RandomLift.Full.Ambient",
+        "RandomLift.Full.AmbientRealm",
+        "RandomLift.Full.EnclosedGeometry",
+        "RandomLift.Full.BoundaryHeads",
+        "RandomLift.Full.ReturnGeometry",
+        "RandomLift.Full.StubPositive"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "B.propagation",
+      "title": "Propagation from the slots",
+      "kind": "lemma",
+      "pdf_page": 29,
+      "uses": [
+        "B.geometry",
+        "T.perturb",
+        "P.bounds"
+      ],
+      "modules": [
+        "RandomLift.Full.Interior",
+        "RandomLift.Full.PlacedInterior",
+        "RandomLift.Full.Propagation",
+        "RandomLift.Paper.TraceReady",
+        "RandomLift.Full.Incidence"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "B.compare",
+      "title": "Comparison with the models in the good event",
+      "kind": "lemma",
+      "pdf_page": 30,
+      "uses": [
+        "B.geometry",
+        "P.events",
+        "P.bounds",
+        "T.collar",
+        "T.localization"
+      ],
+      "modules": [
+        "RandomLift.Full.CollarReturn",
+        "RandomLift.Full.RemoteCut",
+        "RandomLift.Full.ReturnGeometry",
+        "RandomLift.Full.RemoteBudget",
+        "RandomLift.Full.EnlargedComparison"
+      ],
+      "notes": "`canonical_enlarged` gives the bound $2ε$ for all pairs in the enlarged neighbourhood. The proof `canonical_return` compares the frozen models on returning samples."
+    },
+    {
+      "id": "B.data",
+      "title": "Sampled pairs and boundary matrices",
+      "kind": "definition",
+      "pdf_page": 30,
+      "uses": [
+        "B.geometry",
+        "F.matrix",
+        "S.collar",
+        "T.extension"
+      ],
+      "modules": [
+        "RandomLift.Full.Boundary",
+        "RandomLift.Full.Compressed",
+        "RandomLift.Full.SwitchChart",
+        "RandomLift.Full.Baseline",
+        "RandomLift.Full.Placement"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "B.identity",
+      "title": "Exact equation on the original interior",
+      "kind": "lemma",
+      "pdf_page": 30,
+      "uses": [
+        "B.data",
+        "T.extension",
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Blocks",
+        "RandomLift.Full.Boundary",
+        "RandomLift.Full.Compressed",
+        "RandomLift.Full.SwitchChart"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "B.donor",
+      "title": "Data from one donor edge",
+      "kind": "lemma",
+      "pdf_page": 31,
+      "uses": [
+        "B.data",
+        "R.vertex",
+        "R.entries",
+        "R.reduce",
+        "R.pair",
+        "F.empirical"
+      ],
+      "modules": [
+        "RandomLift.Algebra",
+        "RandomLift.Full.PairControl",
+        "RandomLift.Full.DonorReady",
+        "RandomLift.Full.DonorSlots",
+        "RandomLift.Full.Baseline",
+        "RandomLift.Full.ReverseQ"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "B.inverse",
+      "title": "Two inverse estimates",
+      "kind": "lemma",
+      "pdf_page": 31,
+      "uses": [
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Blocks",
+        "RandomLift.Full.Boundary"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "B.original",
+      "title": "Original effective energy",
+      "kind": "lemma",
+      "pdf_page": 31,
+      "uses": [
+        "B.data",
+        "B.inverse",
+        "B.compare",
+        "T.nonzero",
+        "P.bounds",
+        "P.size",
+        "F.delete"
+      ],
+      "modules": [
+        "RandomLift.Full.Boundary",
+        "RandomLift.Full.Baseline",
+        "RandomLift.Full.OriginalShell",
+        "RandomLift.Paper.Old",
+        "RandomLift.Paper.OldCost"
+      ],
+      "notes": "The compressed matrix uses the actual fixed boundary. The estimate `old_cost` absorbs the errors from both inversions."
+    },
+    {
+      "id": "B.separated",
+      "title": "Separation assumptions",
+      "kind": "definition",
+      "pdf_page": 32,
+      "uses": [
+        "B.data",
+        "P.events",
+        "P.bounds"
+      ],
+      "modules": [
+        "RandomLift.Full.SwitchChart",
+        "RandomLift.Full.Separated",
+        "RandomLift.Full.Selection",
+        "RandomLift.Full.Separation"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "B.split",
+      "title": "Decomposition on the exterior",
+      "kind": "lemma",
+      "pdf_page": 32,
+      "uses": [
+        "B.separated",
+        "B.original",
+        "B.inverse",
+        "B.donor",
+        "S.woodbury",
+        "T.nonzero",
+        "B.geometry",
+        "F.delete"
+      ],
+      "modules": [
+        "RandomLift.Full.Compressed",
+        "RandomLift.Full.Selection",
+        "RandomLift.Full.BlockBound",
+        "RandomLift.Full.Separation",
+        "RandomLift.Full.MatchRows",
+        "RandomLift.Full.MatchedPins",
+        "RandomLift.Full.PairErrors",
+        "RandomLift.Full.PairData",
+        "RandomLift.Paper.Old"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "B.effective",
+      "title": "Effective boundary matrix for every permutation",
+      "kind": "lemma",
+      "pdf_page": 33,
+      "uses": [
+        "B.split",
+        "B.inverse",
+        "B.original",
+        "B.donor",
+        "P.bounds"
+      ],
+      "modules": [
+        "RandomLift.Full.Boundary",
+        "RandomLift.Full.Ideal",
+        "RandomLift.Full.Compressed",
+        "RandomLift.Full.Baseline",
+        "RandomLift.Full.Separation"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "B.leading",
+      "title": "Leading error with fixed coefficients",
+      "kind": "proposition",
+      "pdf_page": 33,
+      "uses": [
+        "B.identity",
+        "B.propagation",
+        "B.effective",
+        "B.inverse",
+        "P.bounds"
+      ],
+      "modules": [
+        "RandomLift.Blocks",
+        "RandomLift.Full.Boundary",
+        "RandomLift.Full.SwitchChart",
+        "RandomLift.Paper.SlotCost",
+        "RandomLift.Paper.SlotBounds"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "G.population",
+      "title": "Truncated donor population",
+      "kind": "definition",
+      "pdf_page": 34,
+      "uses": [
+        "B.donor",
+        "F.empirical",
+        "F.geometry",
+        "R.data"
+      ],
+      "modules": [
+        "RandomLift.Algebra",
+        "RandomLift.Residual",
+        "RandomLift.Full.DonorBias",
+        "RandomLift.Full.DonorReady"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "G.mean",
+      "title": "Signed average and residual",
+      "kind": "lemma",
+      "pdf_page": 34,
+      "uses": [
+        "G.population",
+        "R.reduce",
+        "R.entries",
+        "R.vertex",
+        "B.donor",
+        "P.bounds"
+      ],
+      "modules": [
+        "RandomLift.Algebra",
+        "RandomLift.Residual",
+        "RandomLift.Full.DonorBias",
+        "RandomLift.Full.DonorSlots",
+        "RandomLift.Full.PairData"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "G.bad",
+      "title": "Bad pair with a prescribed witness",
+      "kind": "definition",
+      "pdf_page": 34,
+      "uses": [
+        "P.events",
+        "B.core",
+        "B.code",
+        "T.extension"
+      ],
+      "modules": [
+        "RandomLift.Full.Green",
+        "RandomLift.Paper.Drawings"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "G.sample",
+      "title": "Samples that detect a bad pair",
+      "kind": "definition",
+      "pdf_page": 35,
+      "uses": [
+        "G.bad",
+        "G.mean",
+        "S.collar",
+        "B.data",
+        "P.scales",
+        "B.separated"
+      ],
+      "modules": [
+        "RandomLift.Paper.Drawings",
+        "RandomLift.Full.RawDraw",
+        "RandomLift.Full.RawLegal",
+        "RandomLift.Paper.DrawSize",
+        "RandomLift.Full.DrawParameters"
+      ],
+      "notes": "Each group has the same number of donors. Slot zero holds the original edge."
+    },
+    {
+      "id": "G.draw",
+      "title": "Comparison with independent draws",
+      "kind": "lemma",
+      "pdf_page": 35,
+      "uses": [
+        "G.sample",
+        "B.geometry",
+        "F.model",
+        "P.bounds"
+      ],
+      "modules": [
+        "RandomLift.Full.Donors",
+        "RandomLift.Full.Endpoints",
+        "RandomLift.Full.RawDraw",
+        "RandomLift.Full.RawLegal",
+        "RandomLift.Full.Separated"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "G.cross",
+      "title": "Ward estimate with a fixed collar",
+      "kind": "lemma",
+      "pdf_page": 35,
+      "uses": [
+        "G.draw",
+        "R.entries",
+        "F.matrix",
+        "P.scales",
+        "P.size"
+      ],
+      "modules": [
+        "RandomLift.Full.CrossKernel",
+        "RandomLift.Full.Donors",
+        "RandomLift.Full.Imaginary",
+        "RandomLift.Full.DrawBudget"
+      ],
+      "notes": "A square sum bound gives the Hilbert–Schmidt bound and hence the operator norm estimate."
+    },
+    {
+      "id": "G.detect",
+      "title": "Uniform detection",
+      "kind": "lemma",
+      "pdf_page": 36,
+      "uses": [
+        "G.mean",
+        "G.draw",
+        "G.cross",
+        "S.hoeffding"
+      ],
+      "modules": [
+        "RandomLift.Full.Detection",
+        "RandomLift.Full.Separated",
+        "RandomLift.Full.DrawParameters",
+        "RandomLift.Full.DrawBudget",
+        "RandomLift.Full.Ordered",
+        "RandomLift.Full.Green"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "G.freeze",
+      "title": "Variation of empirical weights",
+      "kind": "lemma",
+      "pdf_page": 36,
+      "uses": [
+        "G.sample",
+        "S.woodbury",
+        "F.matrix",
+        "R.entries",
+        "R.vertex",
+        "P.bounds"
+      ],
+      "modules": [
+        "RandomLift.Full.Freeze",
+        "RandomLift.Full.TransportSlots",
+        "RandomLift.Paper.FreezeReady"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "G.return",
+      "title": "Comparison on return to the prescribed witness",
+      "kind": "lemma",
+      "pdf_page": 37,
+      "uses": [
+        "G.freeze",
+        "G.bad",
+        "B.code",
+        "B.compare",
+        "B.propagation",
+        "P.bounds"
+      ],
+      "modules": [
+        "RandomLift.Full.Freeze",
+        "RandomLift.Full.CollarReturn",
+        "RandomLift.Full.RemoteCut",
+        "RandomLift.Full.RemoteBudget",
+        "RandomLift.Full.CanonicalReturn",
+        "RandomLift.Paper.FreezeReady"
+      ],
+      "notes": "Two finite error bounds, each at most $ε/(16L)$, suffice in place of the blueprint's little-o statement."
+    },
+    {
+      "id": "G.diagonal",
+      "title": "Concentration of the diagonal sum",
+      "kind": "lemma",
+      "pdf_page": 37,
+      "uses": [
+        "G.sample",
+        "B.data",
+        "B.donor",
+        "B.effective",
+        "B.propagation",
+        "S.hoeffding",
+        "G.mean"
+      ],
+      "modules": [
+        "RandomLift.Full.Diagonal",
+        "RandomLift.Full.Green",
+        "RandomLift.Full.SwitchChart"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "G.offdiag",
+      "title": "Few unchanged stubs",
+      "kind": "lemma",
+      "pdf_page": 37,
+      "uses": [
+        "G.sample",
+        "B.data",
+        "B.effective",
+        "B.propagation",
+        "S.fixed"
+      ],
+      "modules": [
+        "RandomLift.Sampling",
+        "RandomLift.Full.Boundary",
+        "RandomLift.Full.Green",
+        "RandomLift.Paper.GroupCost"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "G.rare",
+      "title": "Return probability",
+      "kind": "lemma",
+      "pdf_page": 38,
+      "uses": [
+        "G.return",
+        "G.diagonal",
+        "G.offdiag",
+        "B.leading",
+        "P.bounds",
+        "S.fixed"
+      ],
+      "modules": [
+        "RandomLift.Full.Green",
+        "RandomLift.Full.SwitchChart",
+        "RandomLift.Paper.SlotBounds",
+        "RandomLift.Paper.FreezeReady",
+        "RandomLift.Paper.ChartFinish"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "G.improve",
+      "title": "Improvement simultaneously over all pairs",
+      "kind": "proposition",
+      "pdf_page": 38,
+      "uses": [
+        "G.bad",
+        "G.detect",
+        "G.rare",
+        "S.collar",
+        "S.uniform",
+        "S.transfer",
+        "B.code",
+        "F.tail"
+      ],
+      "modules": [
+        "RandomLift.Full.Green",
+        "RandomLift.Full.Ordered",
+        "RandomLift.Full.LegalChart",
+        "RandomLift.Full.CodeLaw",
+        "RandomLift.Paper.Drawings",
+        "RandomLift.Paper.Accepted",
+        "RandomLift.Paper.ChartFinish",
+        "RandomLift.Paper.Builder",
+        "RandomLift.Paper.Blueprint",
+        "RandomLift.Paper.Theorem",
+        "RandomLift.Paper.OnePoint"
+      ],
+      "notes": "Within `Omega`, `one_point` bounds the union of residual and maximum entry failures. Further restricting the residual preserves the bound for any $C_R$. This step uses no stability assumption."
+    },
+    {
+      "id": "C.walk",
+      "title": "Matching short walks",
+      "kind": "lemma",
+      "pdf_page": 39,
+      "uses": [
+        "F.matrix",
+        "T.schur",
+        "P.balls"
+      ],
+      "modules": [
+        "RandomLift.Walk",
+        "RandomLift.Full.DirectStart"
+      ],
+      "notes": "Iteration of the finite Green's function equation gives the bound $4D^2 4^{-r}/\\lVert z\\rVert^3$ in `finite_walk_sharp`."
+    },
+    {
+      "id": "C.startQ",
+      "title": "Averaging at large modulus",
+      "kind": "lemma",
+      "pdf_page": 39,
+      "uses": [
+        "C.walk",
+        "T.cover",
+        "T.regularity",
+        "F.empirical",
+        "P.size",
+        "T.schur"
+      ],
+      "modules": [
+        "RandomLift.Full.Initial",
+        "RandomLift.Full.DirectStart",
+        "RandomLift.Full.HighDyson"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C.start",
+      "title": "Strong initial bounds",
+      "kind": "proposition",
+      "pdf_page": 39,
+      "uses": [
+        "C.startQ",
+        "C.walk",
+        "T.identity",
+        "T.perturb",
+        "P.balls",
+        "P.bounds",
+        "P.events"
+      ],
+      "modules": [
+        "RandomLift.Full.Start",
+        "RandomLift.Full.DirectStart",
+        "RandomLift.Full.HighDyson",
+        "RandomLift.Full.Preparation"
+      ],
+      "notes": "The proof establishes the initial `Tight` bounds directly on the continuation grid."
+    },
+    {
+      "id": "C.ward",
+      "title": "Short step for the full inverse",
+      "kind": "lemma",
+      "pdf_page": 40,
+      "uses": [
+        "F.matrix",
+        "R.entries",
+        "P.events"
+      ],
+      "modules": [
+        "RandomLift.Resolvent",
+        "RandomLift.Full.Change",
+        "RandomLift.Full.Transport"
+      ],
+      "notes": "The explicit bound uses the grid step $3/N$."
+    },
+    {
+      "id": "C.transport",
+      "title": "Short step for all tests",
+      "kind": "lemma",
+      "pdf_page": 40,
+      "uses": [
+        "C.ward",
+        "R.vertex",
+        "T.variation",
+        "T.zchange",
+        "P.order",
+        "P.domain",
+        "P.bounds",
+        "F.empirical"
+      ],
+      "modules": [
+        "RandomLift.Full.Transport",
+        "RandomLift.Full.Change",
+        "RandomLift.Full.Order",
+        "RandomLift.Full.Sizes"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C.balance",
+      "title": "Exact bipartite balance",
+      "kind": "lemma",
+      "pdf_page": 40,
+      "uses": [
+        "F.empirical",
+        "T.identity",
+        "T.dyson"
+      ],
+      "modules": [
+        "RandomLift.Empirical",
+        "RandomLift.Full.Stability"
+      ],
+      "notes": "Reconstruction gives exact cancellation for any complex weights taking opposite values at adjacent vertices."
+    },
+    {
+      "id": "C.failure",
+      "title": "Failed improvement at a deterministic point",
+      "kind": "definition",
+      "pdf_page": 40,
+      "uses": [
+        "P.events",
+        "R.improve"
+      ],
+      "modules": [
+        "RandomLift.Continuation",
+        "RandomLift.Uniform"
+      ],
+      "notes": "The outer event requires good geometry. The threshold in `BadG` is $ε/\\max(8,L)$, equal to $ε/L$ when $L\\ge 8$."
+    },
+    {
+      "id": "C.prob",
+      "title": "One-point failure probability",
+      "kind": "lemma",
+      "pdf_page": 41,
+      "uses": [
+        "C.failure",
+        "R.improve",
+        "G.improve",
+        "F.tail",
+        "P.scales"
+      ],
+      "modules": [
+        "RandomLift.Paper.Asymptotic",
+        "RandomLift.Paper.Theorem",
+        "RandomLift.Paper.OnePoint"
+      ],
+      "notes": "`one_point` bounds the unconditional probability of failure on the good geometry event by $2/N^{q+2}$."
+    },
+    {
+      "id": "C.path",
+      "title": "A residual bound along the full segment",
+      "kind": "lemma",
+      "pdf_page": 41,
+      "uses": [
+        "C.failure",
+        "C.transport",
+        "P.order",
+        "P.bounds",
+        "F.empirical"
+      ],
+      "modules": [
+        "RandomLift.Grid",
+        "RandomLift.Continuation",
+        "RandomLift.Full.Stability"
+      ],
+      "notes": "Continuity along the vertical segment and initialization at large modulus provide the full upward ray."
+    },
+    {
+      "id": "C.stable",
+      "title": "Stability with a residual gain",
+      "kind": "lemma",
+      "pdf_page": 41,
+      "uses": [
+        "T.stability",
+        "T.zero",
+        "C.balance",
+        "C.path",
+        "P.domain",
+        "C.start"
+      ],
+      "modules": [
+        "RandomLift.Full.Stability",
+        "RandomLift.Paper.BoundedStability",
+        "RandomLift.Continuation"
+      ],
+      "notes": "`BoundedStability` applies on the bounded spectral domain. Outside it, `high_stability` follows from the Dyson equations."
+    },
+    {
+      "id": "C.induct",
+      "title": "Induction on a vertical list",
+      "kind": "proposition",
+      "pdf_page": 42,
+      "uses": [
+        "C.start",
+        "C.failure",
+        "C.path",
+        "C.stable"
+      ],
+      "modules": [
+        "RandomLift.Grid",
+        "RandomLift.Continuation"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C.point",
+      "title": "Pointwise bootstrap",
+      "kind": "corollary",
+      "pdf_page": 42,
+      "uses": [
+        "C.induct",
+        "C.prob",
+        "F.tail"
+      ],
+      "modules": [
+        "RandomLift.Uniform",
+        "RandomLift.Paper.UniformLaw"
+      ],
+      "notes": "`uniform_law` bounds the event of failure anywhere, which gives the estimate at each deterministic point."
+    },
+    {
+      "id": "C.uniform",
+      "title": "Uniform continuation",
+      "kind": "theorem",
+      "pdf_page": 42,
+      "uses": [
+        "C.induct",
+        "C.transport",
+        "C.prob",
+        "C.start",
+        "F.tail",
+        "F.typical",
+        "P.events"
+      ],
+      "modules": [
+        "RandomLift.Grid",
+        "RandomLift.Continuation",
+        "RandomLift.Uniform",
+        "RandomLift.Full.Stability",
+        "RandomLift.Full.Main",
+        "RandomLift.Paper.UniformLaw"
+      ],
+      "notes": "A single event covers all spectral parameters in the continuous domain. The union bound runs over a finite grid."
+    },
+    {
+      "id": "M.local",
+      "title": "Physical local comparison",
+      "kind": "definition",
+      "pdf_page": 43,
+      "uses": [
+        "P.balls",
+        "T.schur"
+      ],
+      "modules": [
+        "RandomLift.Local",
+        "RandomLift.Full.TreeComparison"
+      ],
+      "notes": "`localGreen` uses the two-point ball for each vertex pair and fills missing directions with the physical solution."
+    },
+    {
+      "id": "M.replace",
+      "title": "Changing the weight in the final comparison",
+      "kind": "lemma",
+      "pdf_page": 43,
+      "uses": [
+        "M.local",
+        "P.events",
+        "P.bounds",
+        "T.perturb",
+        "T.regularity",
+        "F.empirical",
+        "T.dyson"
+      ],
+      "modules": [
+        "RandomLift.Full.Kernel",
+        "RandomLift.Full.PathBridge",
+        "RandomLift.Full.Transport",
+        "RandomLift.Full.Consequences"
+      ],
+      "notes": "The estimates give separate constants for edge weight replacement and vertex averaging."
+    },
+    {
+      "id": "M.quantitative",
+      "title": "Quantitative local law",
+      "kind": "theorem",
+      "pdf_page": 43,
+      "uses": [
+        "C.uniform",
+        "M.replace",
+        "P.scales"
+      ],
+      "modules": [
+        "RandomLift.Full.Consequences",
+        "RandomLift.Full.Main",
+        "RandomLift.Paper.Asymptotic",
+        "RandomLift.Paper.Statement",
+        "RandomLift.Paper.Theorem",
+        "RandomLift.Paper.Results"
+      ],
+      "notes": "The first part of `EstimatesOnLift` gives uniform bounds on entries and vertex averages throughout the prescribed spectral domain."
+    },
+    {
+      "id": "M.power",
+      "title": "Power form of the local law",
+      "kind": "corollary",
+      "pdf_page": 43,
+      "uses": [
+        "M.quantitative",
+        "P.bounds",
+        "P.cross",
+        "P.size"
+      ],
+      "modules": [
+        "RandomLift.Power",
+        "RandomLift.Full.Consequences",
+        "RandomLift.Paper.Statement",
+        "RandomLift.Paper.Theorem",
+        "RandomLift.Paper.Results"
+      ],
+      "notes": "`powerRate` is $\\min(κ/6,1/15)$. The power bound also requires $η\\le 1$."
+    },
+    {
+      "id": "M.eigentest",
+      "title": "A diagonal test for an entire eigenspace",
+      "kind": "lemma",
+      "pdf_page": 44,
+      "uses": [
+        "F.matrix"
+      ],
+      "modules": [
+        "RandomLift.Resolvent"
+      ],
+      "notes": "The Ward identity and Cauchy–Schwarz inequality give a bound valid throughout each eigenspace."
+    },
+    {
+      "id": "M.delocalization",
+      "title": "Complete eigenvector delocalization",
+      "kind": "theorem",
+      "pdf_page": 44,
+      "uses": [
+        "M.quantitative",
+        "M.eigentest",
+        "T.bound",
+        "T.moments",
+        "P.bounds",
+        "F.geometry"
+      ],
+      "modules": [
+        "RandomLift.Full.Consequences",
+        "RandomLift.Full.Spectrum",
+        "RandomLift.Paper.Statement",
+        "RandomLift.Paper.Theorem",
+        "RandomLift.Paper.Results"
+      ],
+      "notes": "The bound holds simultaneously for every eigenvalue separated from the supplied singular set and every complex unit eigenvector at that eigenvalue."
+    },
+    {
+      "id": "M.full",
+      "title": "What the full lift law gives",
+      "kind": "corollary",
+      "pdf_page": 44,
+      "uses": [
+        "M.quantitative",
+        "M.power",
+        "M.delocalization",
+        "F.typical"
+      ],
+      "modules": [
+        "RandomLift.Uniform",
+        "RandomLift.Full.GeometryRate",
+        "RandomLift.Paper.Asymptotic",
+        "RandomLift.Paper.Statement",
+        "RandomLift.Paper.Theorem",
+        "RandomLift.Paper.Results"
+      ],
+      "notes": "The full lift probability for the same event retains the geometric loss $A N^{γ-1}$. The constant $A$ is fixed before the exponent $q$."
+    }
+  ]
+}
